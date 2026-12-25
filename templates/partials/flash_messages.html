@@ -1,0 +1,40 @@
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        {% set icons = {
+            'success': 'bi-check-circle-fill',
+            'danger': 'bi-x-circle-fill',
+            'warning': 'bi-exclamation-triangle-fill',
+            'info': 'bi-info-circle-fill'
+        } %}
+
+        {% for category, message in messages %}
+
+            {% set alert_type = category
+                if category in icons else 'info' %}
+
+            <div class="alert alert-{{ alert_type }}
+                        alert-dismissible fade show
+                        d-flex align-items-center gap-2"
+
+                 role="alert">
+
+                <i class="bi {{ icons[alert_type] }}"></i>
+
+                <div>{{ message }}</div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Đóng">
+                </button>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+{% endwith %}

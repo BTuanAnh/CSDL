@@ -1,0 +1,372 @@
+
+{% extends "base.html" %}
+
+
+{% block title %}
+
+    {{ 'Sửa tác giả' if is_edit else 'Thêm tác giả' }}
+
+{% endblock %}
+
+
+{% block breadcrumb %}
+
+    <li class="breadcrumb-item">
+
+        <a href="{{ url_for('tacgia.index') }}">
+            Tác giả
+        </a>
+
+    </li>
+
+    <li class="breadcrumb-item active"
+        aria-current="page">
+
+        {{ 'Chỉnh sửa' if is_edit else 'Thêm mới' }}
+
+    </li>
+
+{% endblock %}
+
+
+{% block page_title %}
+
+    {{ 'Chỉnh sửa tác giả' if is_edit else 'Thêm tác giả' }}
+
+{% endblock %}
+
+
+{% block page_actions %}
+
+    <a href="{{ url_for('tacgia.index') }}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left me-1"></i>
+        Quay lại danh sách
+
+    </a>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="catalog-page">
+
+    <div class="card catalog-form-card">
+
+        <div class="card-header">
+
+            <h5>
+
+                <i class="bi bi-person-vcard me-2"></i>
+                Thông tin tác giả
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if errors %}
+
+                <div class="alert alert-warning">
+
+                    <i class="bi bi-exclamation-circle me-1"></i>
+
+                    Vui lòng kiểm tra lại các trường dữ liệu.
+
+                </div>
+
+            {% endif %}
+
+
+            <form method="POST"
+
+                  action="{{ url_for(
+                      'tacgia.edit',
+                      ma_tacgia=author.MaTacGia
+                  ) if is_edit else url_for('tacgia.add') }}">
+
+
+                <!-- CSRF Token -->
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+
+                <div class="row g-4">
+
+
+                    <!-- Mã tác giả -->
+
+                    <div class="col-12 col-md-4">
+
+                        <label for="MaTacGia"
+                               class="form-label">
+
+                            Mã tác giả
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input type="text"
+
+                               id="MaTacGia"
+                               name="MaTacGia"
+
+                               class="form-control
+                               {{ 'is-invalid'
+                                  if errors.get('MaTacGia')
+                                  else '' }}"
+
+                               value="{{ author.MaTacGia or '' }}"
+
+                               maxlength="10"
+
+                               placeholder="Ví dụ: TG007"
+
+                               required
+
+                               {% if is_edit %}
+                                   readonly
+                               {% endif %}>
+
+                        {% if errors.get('MaTacGia') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors.MaTacGia }}
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="form-text">
+
+                            {% if is_edit %}
+
+                                Không thể thay đổi mã tác giả.
+
+                            {% else %}
+
+                                Tối đa 10 ký tự chữ cái và chữ số.
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Tên tác giả -->
+
+                    <div class="col-12 col-md-8">
+
+                        <label for="TenTacGia"
+                               class="form-label">
+
+                            Tên tác giả
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input type="text"
+
+                               id="TenTacGia"
+                               name="TenTacGia"
+
+                               class="form-control
+                               {{ 'is-invalid'
+                                  if errors.get('TenTacGia')
+                                  else '' }}"
+
+                               value="{{ author.TenTacGia or '' }}"
+
+                               maxlength="100"
+
+                               placeholder="Nhập tên tác giả"
+
+                               required>
+
+                        {% if errors.get('TenTacGia') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors.TenTacGia }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Ngày sinh -->
+
+                    <div class="col-12 col-md-6">
+
+                        <label for="NgaySinh"
+                               class="form-label">
+
+                            Ngày sinh
+
+                        </label>
+
+                        <input type="date"
+
+                               id="NgaySinh"
+                               name="NgaySinh"
+
+                               class="form-control
+                               {{ 'is-invalid'
+                                  if errors.get('NgaySinh')
+                                  else '' }}"
+
+                               value="{{ author.NgaySinh or '' }}"
+
+                               min="1000-01-01"
+
+                               max="{{ today }}">
+
+                        {% if errors.get('NgaySinh') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors.NgaySinh }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Quốc tịch -->
+
+                    <div class="col-12 col-md-6">
+
+                        <label for="QuocTich"
+                               class="form-label">
+
+                            Quốc tịch
+
+                        </label>
+
+                        <input type="text"
+
+                               id="QuocTich"
+                               name="QuocTich"
+
+                               class="form-control
+                               {{ 'is-invalid'
+                                  if errors.get('QuocTich')
+                                  else '' }}"
+
+                               value="{{ author.QuocTich or '' }}"
+
+                               maxlength="100"
+
+                               placeholder="Ví dụ: Việt Nam">
+
+                        {% if errors.get('QuocTich') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors.QuocTich }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Mô tả -->
+
+                    <div class="col-12">
+
+                        <label for="MoTa"
+                               class="form-label">
+
+                            Mô tả
+
+                        </label>
+
+                        <textarea id="MoTa"
+
+                                  name="MoTa"
+
+                                  class="form-control
+                                  {{ 'is-invalid'
+                                     if errors.get('MoTa')
+                                     else '' }}"
+
+                                  rows="5"
+
+                                  maxlength="5000"
+
+                                  placeholder="Nhập thông tin giới thiệu về tác giả...">{{ author.MoTa or '' }}</textarea>
+
+                        {% if errors.get('MoTa') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors.MoTa }}
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="form-text">
+
+                            Tối đa 5000 ký tự.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <hr class="my-4">
+
+
+                <!-- Nút thao tác -->
+
+                <div class="d-flex
+                            justify-content-end
+                            flex-wrap
+                            gap-2">
+
+                    <a href="{{ url_for('tacgia.index') }}"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-x-lg me-1"></i>
+                        Hủy bỏ
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-floppy me-1"></i>
+
+                        {{ 'Lưu thay đổi'
+                           if is_edit
+                           else 'Lưu tác giả' }}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

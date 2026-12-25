@@ -1,0 +1,200 @@
+USE QuanLyThuVienMini;
+
+SELECT
+    TABLE_NAME,
+    ENGINE,
+    TABLE_COLLATION
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_TYPE = 'BASE TABLE'
+ORDER BY TABLE_NAME;
+
+
+SELECT
+    TABLE_NAME,
+    COUNT(*) AS SoThuocTinh
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE()
+GROUP BY TABLE_NAME
+ORDER BY TABLE_NAME;
+
+
+SELECT
+    CONSTRAINT_TYPE,
+    COUNT(*) AS SoLuong
+FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+WHERE CONSTRAINT_SCHEMA = DATABASE()
+GROUP BY CONSTRAINT_TYPE
+ORDER BY CONSTRAINT_TYPE;
+
+
+SELECT
+    TABLE_NAME AS BangCon,
+    COLUMN_NAME AS KhoaNgoai,
+    CONSTRAINT_NAME,
+    REFERENCED_TABLE_NAME AS BangCha,
+    REFERENCED_COLUMN_NAME AS CotThamChieu
+FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = DATABASE()
+    AND REFERENCED_TABLE_NAME IS NOT NULL
+ORDER BY TABLE_NAME, COLUMN_NAME;
+
+
+SELECT
+    TABLE_NAME,
+    INDEX_NAME,
+    NON_UNIQUE,
+    SEQ_IN_INDEX,
+    COLUMN_NAME,
+    EXPRESSION,
+    INDEX_TYPE
+FROM INFORMATION_SCHEMA.STATISTICS
+WHERE TABLE_SCHEMA = DATABASE()
+ORDER BY
+    TABLE_NAME,
+    INDEX_NAME,
+    SEQ_IN_INDEX;
+
+
+SELECT 'Tables' AS ObjectType, COUNT(*) AS Total
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_TYPE = 'BASE TABLE'
+
+UNION ALL
+
+SELECT 'Views', COUNT(*)
+FROM INFORMATION_SCHEMA.VIEWS
+WHERE TABLE_SCHEMA = DATABASE()
+
+UNION ALL
+
+SELECT 'Functions', COUNT(*)
+FROM INFORMATION_SCHEMA.ROUTINES
+WHERE ROUTINE_SCHEMA = DATABASE()
+    AND ROUTINE_TYPE = 'FUNCTION'
+
+UNION ALL
+
+SELECT 'Triggers', COUNT(*)
+FROM INFORMATION_SCHEMA.TRIGGERS
+WHERE TRIGGER_SCHEMA = DATABASE()
+
+UNION ALL
+
+SELECT 'Stored Procedures', COUNT(*)
+FROM INFORMATION_SCHEMA.ROUTINES
+WHERE ROUTINE_SCHEMA = DATABASE()
+    AND ROUTINE_TYPE = 'PROCEDURE';
+
+
+SELECT 'DOCGIA' AS TenBang, COUNT(*) AS SoBanGhi
+FROM DOCGIA
+UNION ALL
+SELECT 'NHANVIEN', COUNT(*) FROM NHANVIEN
+UNION ALL
+SELECT 'SACH', COUNT(*) FROM SACH
+UNION ALL
+SELECT 'CUONSACH', COUNT(*) FROM CUONSACH
+UNION ALL
+SELECT 'TACGIA', COUNT(*) FROM TACGIA
+UNION ALL
+SELECT 'THELOAI', COUNT(*) FROM THELOAI
+UNION ALL
+SELECT 'SACH_TACGIA', COUNT(*) FROM SACH_TACGIA
+UNION ALL
+SELECT 'PHIEUMUON', COUNT(*) FROM PHIEUMUON
+UNION ALL
+SELECT 'CHITIETMUON', COUNT(*) FROM CHITIETMUON
+UNION ALL
+SELECT 'TAIKHOAN', COUNT(*) FROM TAIKHOAN;
+
+
+
+# Kiểm tra 1: Một cuốn sách đang được mượn đồng thời nhiều lần
+SELECT
+    MaCuonSach,
+    COUNT(*) AS SoLuotDangMuon
+FROM CHITIETMUON
+WHERE NgayTra IS NULL
+GROUP BY MaCuonSach
+HAVING COUNT(*) > 1;
+
+# Kiểm tra 2: Cuốn sách bị hư hỏng hoặc mất nhưng vẫn đang được mượn
+SELECT
+    ct.MaChiTiet,
+    ct.MaPhieu,
+    cs.MaCuonSach,
+    cs.TinhTrangVatLy
+FROM CHITIETMUON ct
+JOIN CUONSACH cs
+    ON ct.MaCuonSach = cs.MaCuonSach
+WHERE ct.NgayTra IS NULL
+    AND cs.TinhTrangVatLy <> 'Tot';
+
+# Kiểm tra 3: Hạn trả nhỏ hơn ngày mượn
+SELECT *
+FROM PHIEUMUON
+WHERE HanTra < NgayMuon;
+
+# Kiểm tra 4: Ngày trả không hợp lệ
+SELECT
+    ct.MaChiTiet,
+    ct.MaPhieu,
+    pm.NgayMuon,
+    ct.NgayTra
+FROM CHITIETMUON ct
+JOIN PHIEUMUON pm
+    ON ct.MaPhieu = pm.MaPhieu
+WHERE ct.NgayTra IS NOT NULL
+    AND (
+        ct.NgayTra < pm.NgayMuon
+        OR ct.NgayTra > CURDATE()
+    );
+
+# Kiểm tra 5: Thông tin trả sách không đồng nhất
+SELECT *
+FROM CHITIETMUON
+WHERE
+    (NgayTra IS NULL
+        AND TinhTrangLucTra IS NOT NULL)
+    OR
+    (NgayTra IS NOT NULL
+        AND TinhTrangLucTra IS NULL);
+
+# Kiểm tra 6: Phiếu mượn không có chi tiết mượn
+SELECT
+    pm.MaPhieu,
+    pm.MaDocGia,
+    pm.NgayMuon
+FROM PHIEUMUON pm
+LEFT JOIN CHITIETMUON ct
+    ON pm.MaPhieu = ct.MaPhieu
+WHERE ct.MaChiTiet IS NULL;
+
+# Kiểm tra 7: Đầu sách không có tác giả
+SELECT
+    s.MaSach,
+    s.TenSach
+FROM SACH s
+LEFT JOIN SACH_TACGIA stg
+    ON s.MaSach = stg.MaSach
+WHERE stg.MaTacGia IS NULL;
+
+# Kiểm tra 8: Ngày mượn trước ngày nhập sách
+SELECT
+    ct.MaChiTiet,
+    cs.MaCuonSach,
+    cs.NgayNhap,
+    pm.NgayMuon
+FROM CHITIETMUON ct
+JOIN PHIEUMUON pm
+    ON ct.MaPhieu = pm.MaPhieu
+JOIN CUONSACH cs
+    ON ct.MaCuonSach = cs.MaCuonSach
+WHERE pm.NgayMuon < cs.NgayNhap;
+
+# Kiểm tra 9: Số lượng tài khoản ADMIN
+SELECT COUNT(*) AS SoTaiKhoanAdmin
+FROM TAIKHOAN
+WHERE VaiTro = 'ADMIN';

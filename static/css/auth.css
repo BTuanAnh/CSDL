@@ -1,0 +1,267 @@
+
+/* ==========================================
+   AUTHENTICATION - MINI LIBRARY
+   ========================================== */
+
+:root {
+    --auth-primary: #2563eb;
+    --auth-primary-hover: #1d4ed8;
+    --auth-navy: #172b4d;
+    --auth-background: #f4f6f9;
+    --auth-text: #1e293b;
+    --auth-muted: #64748b;
+    --auth-border: #e2e8f0;
+}
+
+
+/* ==========================================
+   PAGE LAYOUT
+   ========================================== */
+
+.auth-body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--auth-background);
+    color: var(--auth-text);
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+}
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+}
+
+
+/* ==========================================
+   LOGIN CARD
+   ========================================== */
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 36px;
+    background: #ffffff;
+    border: 1px solid var(--auth-border);
+    border-radius: 16px;
+    box-shadow:
+        0 10px 35px rgba(23, 43, 77, 0.08);
+}
+
+
+/* ==========================================
+   BRAND
+   ========================================== */
+
+.auth-brand {
+    text-align: center;
+}
+
+.auth-logo {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: var(--auth-navy);
+    color: #ffffff;
+    font-size: 32px;
+}
+
+.auth-brand h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--auth-navy);
+}
+
+.auth-brand p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--auth-muted);
+}
+
+.auth-divider {
+    margin: 24px 0;
+    border-color: var(--auth-border);
+    opacity: 1;
+}
+
+
+/* ==========================================
+   HEADING
+   ========================================== */
+
+.auth-heading {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.auth-heading h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.auth-heading p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--auth-muted);
+}
+
+
+/* ==========================================
+   FORM
+   ========================================== */
+
+.auth-card .form-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.auth-card .form-control {
+    min-height: 46px;
+    font-size: 14px;
+    border-color: var(--auth-border);
+}
+
+.auth-card .input-group-text {
+    background: #f8fafc;
+    color: var(--auth-muted);
+    border-color: var(--auth-border);
+    padding: 0 14px;
+}
+
+.auth-card .form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: none;
+}
+
+.auth-card .input-group:focus-within {
+    border-radius: 6px;
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+
+/* ==========================================
+   PASSWORD TOGGLE
+   ========================================== */
+
+.password-toggle {
+    min-width: 44px;
+    background: #ffffff;
+    border: 1px solid var(--auth-border);
+    color: var(--auth-muted);
+}
+
+.password-toggle:hover {
+    background: #f8fafc;
+    color: var(--auth-primary);
+    border-color: var(--auth-border);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--auth-primary);
+    outline-offset: 2px;
+}
+
+
+/* ==========================================
+   LOGIN BUTTON
+   ========================================== */
+
+.auth-submit {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--auth-primary);
+    border-color: var(--auth-primary);
+}
+
+.auth-submit:hover {
+    background: var(--auth-primary-hover);
+    border-color: var(--auth-primary-hover);
+}
+
+
+/* ==========================================
+   FLASH MESSAGES
+   ========================================== */
+
+.auth-card .alert {
+    font-size: 13px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   NOTE AND FOOTER
+   ========================================== */
+
+.auth-note {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--auth-muted);
+    text-align: center;
+}
+
+.auth-note i {
+    font-size: 16px;
+}
+
+.auth-footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--auth-muted);
+}
+
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 575.98px) {
+
+    .auth-container {
+        padding: 24px 16px;
+    }
+
+    .auth-card {
+        padding: 24px;
+        border-radius: 12px;
+    }
+
+    .auth-brand h1 {
+        font-size: 25px;
+    }
+
+    .auth-heading h2 {
+        font-size: 19px;
+    }
+
+    .auth-logo {
+        width: 58px;
+        height: 58px;
+        font-size: 28px;
+    }
+
+}

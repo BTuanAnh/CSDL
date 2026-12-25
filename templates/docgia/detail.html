@@ -1,0 +1,325 @@
+
+{% extends "base.html" %}
+
+{% block title %}Chi tiết độc giả{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid docgia-page">
+
+    <!-- Tiêu đề -->
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+            <h3>Chi tiết độc giả</h3>
+            <p class="text-muted mb-0">
+                Thông tin cá nhân và lịch sử mượn trả
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a href="{{ url_for(
+                'docgia.edit',
+                ma_docgia=docgia.MaDocGia
+            ) }}"
+               class="btn btn-warning">
+
+                <i class="bi bi-pencil"></i>
+                Chỉnh sửa
+
+            </a>
+
+            <a href="{{ url_for('docgia.index') }}"
+               class="btn btn-outline-secondary">
+
+                Quay lại
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Thông tin cá nhân -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <strong>Thông tin cá nhân</strong>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-3 text-center mb-3">
+
+                    <div class="reader-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <h5 class="mt-2">
+                        {{ docgia.HoTen }}
+                    </h5>
+
+                    <span class="text-muted">
+                        {{ docgia.MaDocGia }}
+                    </span>
+
+                </div>
+
+                <div class="col-md-9">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                Mã độc giả
+                            </small>
+                            <div>{{ docgia.MaDocGia }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                Họ tên
+                            </small>
+                            <div>{{ docgia.HoTen }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                Ngày sinh
+                            </small>
+
+                            <div>
+                                {{ docgia.NgaySinh.strftime(
+                                    '%d/%m/%Y'
+                                ) if docgia.NgaySinh else '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                Giới tính
+                            </small>
+
+                            <div>
+                                {{ {
+                                    'Nam': 'Nam',
+                                    'Nu': 'Nữ',
+                                    'Khac': 'Khác'
+                                }.get(docgia.GioiTinh, '—') }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                Số điện thoại
+                            </small>
+
+                            <div>
+                                {{ docgia.SoDienThoai or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                Email
+                            </small>
+
+                            <div>{{ docgia.Email or '—' }}</div>
+                        </div>
+
+                        <div class="col-12">
+                            <small class="text-muted">
+                                Địa chỉ
+                            </small>
+
+                            <div>{{ docgia.DiaChi or '—' }}</div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Thống kê mượn trả -->
+    <div class="row g-3 mb-4">
+
+        {% for label, value, color in [
+
+            ('Tổng phiếu mượn',
+             stats.TongPhieuMuon, 'secondary'),
+
+            ('Tổng lượt mượn',
+             stats.TongLuotMuon, 'info'),
+
+            ('Đang mượn',
+             stats.DangMuon, 'primary'),
+
+            ('Đã trả',
+             stats.DaTra, 'success'),
+
+            ('Quá hạn',
+             stats.QuaHan, 'danger')
+
+        ] %}
+
+        <div class="col-6 col-lg">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        {{ label }}
+                    </div>
+
+                    <h2 class="text-{{ color }} mb-0">
+                        {{ value }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Lịch sử mượn trả -->
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <strong>Lịch sử mượn trả</strong>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Mã cuốn</th>
+                        <th>Tên sách</th>
+                        <th>Ngày mượn</th>
+                        <th>Hạn trả</th>
+                        <th>Ngày trả</th>
+                        <th>Tình trạng lúc trả</th>
+                        <th>Trạng thái</th>
+                        <th>Số ngày trễ</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in lichsu %}
+
+                    <tr>
+
+                        <td>{{ item.MaPhieu }}</td>
+
+                        <td>{{ item.MaCuonSach }}</td>
+
+                        <td>{{ item.TenSach }}</td>
+
+                        <td>
+                            {{ item.NgayMuon.strftime('%d/%m/%Y') }}
+                        </td>
+
+                        <td>
+                            {{ item.HanTra.strftime('%d/%m/%Y') }}
+                        </td>
+
+                        <td>
+                            {{ item.NgayTra.strftime('%d/%m/%Y')
+                               if item.NgayTra else '—' }}
+                        </td>
+
+                        <td>
+                            {{ {
+                                'Tot': 'Tốt',
+                                'HuHong': 'Hư hỏng'
+                            }.get(item.TinhTrangLucTra, '—') }}
+                        </td>
+
+                        <td>
+
+                            {% if item.TrangThai == 'DaTra' %}
+
+                                <span class="badge bg-success">
+                                    Đã trả
+                                </span>
+
+                            {% elif item.TrangThai == 'QuaHan' %}
+
+                                <span class="badge bg-danger">
+                                    Quá hạn
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-primary">
+                                    Đang mượn
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.SoNgayTre > 0 %}
+
+                                <span class="text-danger">
+                                    {{ item.SoNgayTre }} ngày
+                                </span>
+
+                            {% else %}
+
+                                <span class="text-muted">—</span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="9"
+                            class="text-center text-muted py-4">
+
+                            Độc giả chưa có lịch sử mượn sách.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

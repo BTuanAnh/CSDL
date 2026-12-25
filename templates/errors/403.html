@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+
+{% block title %}
+Không có quyền truy cập
+{% endblock %}
+
+
+{% block breadcrumb %}
+
+<li
+    class="breadcrumb-item active"
+    aria-current="page"
+>
+    Không có quyền truy cập
+</li>
+
+{% endblock %}
+
+
+{% block page_title %}
+Không có quyền truy cập
+{% endblock %}
+
+
+{% block content %}
+
+<div class="card permission-error-card">
+
+    <div class="card-body">
+
+        <div class="permission-error-content">
+
+            <!-- Icon -->
+            <div class="permission-error-icon">
+
+                <i class="bi bi-shield-exclamation"></i>
+
+            </div>
+
+            <!-- Error Code -->
+            <div class="permission-error-code">
+
+                403
+
+            </div>
+
+            <!-- Title -->
+            <h2 class="permission-error-title">
+
+                Không có quyền truy cập
+
+            </h2>
+
+            <!-- Description -->
+            <p class="permission-error-description">
+
+                Tài khoản của bạn không có quyền
+                sử dụng chức năng này.
+
+                <br>
+
+                Vui lòng liên hệ quản trị viên
+                nếu cần được hỗ trợ.
+
+            </p>
+
+            <!-- Current Role -->
+            {% if g.current_user %}
+
+                <div class="permission-error-role">
+
+                    Vai trò hiện tại:
+
+                    {% if g.current_user['VaiTro'] == 'ADMIN' %}
+
+                        <span class="badge text-bg-primary">
+
+                            Quản trị viên
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge text-bg-secondary">
+
+                            Nhân viên
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+            <!-- Action -->
+            <div class="permission-error-actions">
+
+                <a
+                    href="{{ url_for('dashboard.index') }}"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-house-door me-2"></i>
+
+                    Về trang chủ
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

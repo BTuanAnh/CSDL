@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ 'Chỉnh sửa độc giả' if is_edit else 'Thêm độc giả' }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid docgia-page">
+
+    <div class="mb-4">
+
+        <h3>
+            {{ 'Chỉnh sửa độc giả'
+            if is_edit else 'Thêm độc giả mới' }}
+        </h3>
+
+        <p class="text-muted">
+            Nhập thông tin cá nhân của độc giả
+        </p>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <strong>Thông tin độc giả</strong>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST" action="{{ url_for(
+                      'docgia.edit',
+                      ma_docgia=docgia.MaDocGia
+                  ) if is_edit else url_for('docgia.add') }}">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> <!-- CSRF Token -->
+
+                <div class="row g-3">
+
+                    <!-- Mã độc giả -->
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Mã độc giả
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text" name="MaDocGia" class="form-control" value="{{ docgia.MaDocGia or '' }}"
+                            maxlength="10" pattern="DG[0-9]{3,8}" placeholder="DG006" required {% if is_edit
+                            %}readonly{% endif %}>
+
+                        {% if is_edit %}
+                        <small class="text-muted">
+                            Không thể thay đổi mã độc giả.
+                        </small>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Họ tên -->
+                    <div class="col-md-8">
+
+                        <label class="form-label">
+                            Họ và tên
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text" name="HoTen" class="form-control" value="{{ docgia.HoTen or '' }}"
+                            maxlength="100" required>
+
+                    </div>
+
+                    <!-- Ngày sinh -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Ngày sinh
+                        </label>
+
+                        <input type="date" name="NgaySinh" class="form-control" value="{{ docgia.NgaySinh or '' }}"
+                            max="{{ today }}">
+
+                    </div>
+
+                    <!-- Giới tính -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Giới tính
+                        </label>
+
+                        <select name="GioiTinh" class="form-select">
+
+                            <option value="">-- Chọn giới tính --</option>
+
+                            {% for value, label in [
+                            ('Nam', 'Nam'),
+                            ('Nu', 'Nữ'),
+                            ('Khac', 'Khác')
+                            ] %}
+
+                            <option value="{{ value }}" {% if docgia.GioiTinh==value %} selected {% endif %}>
+
+                                {{ label }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <!-- Số điện thoại -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Số điện thoại
+                        </label>
+
+                        <input type="tel" name="SoDienThoai" class="form-control" value="{{ docgia.SoDienThoai or '' }}"
+                            pattern="0[0-9]{9}" maxlength="10" placeholder="0912345678">
+
+                        <small class="text-muted">
+                            Gồm 10 chữ số, bắt đầu bằng 0.
+                        </small>
+
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Email
+                        </label>
+
+                        <input type="email" name="Email" class="form-control" value="{{ docgia.Email or '' }}"
+                            maxlength="100" placeholder="example@gmail.com">
+
+                    </div>
+
+                    <!-- Địa chỉ -->
+                    <div class="col-12">
+
+                        <label class="form-label">
+                            Địa chỉ
+                        </label>
+
+                        <textarea name="DiaChi" class="form-control" rows="3"
+                            maxlength="255">{{ docgia.DiaChi or '' }}</textarea>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+
+                        <i class="bi bi-floppy"></i>
+
+                        {{ 'Lưu thay đổi'
+                        if is_edit else 'Thêm độc giả' }}
+
+                    </button>
+
+                    <a href="{{ url_for('docgia.index') }}" class="btn btn-outline-secondary">
+                        Quay lại
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

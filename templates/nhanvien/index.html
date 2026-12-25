@@ -1,0 +1,496 @@
+{% extends "base.html" %}
+
+{% block title %}
+Quản lý nhân viên
+{% endblock %}
+
+{% block page_actions %}
+
+<a href="{{ url_for('nhanvien.add') }}"
+   class="btn btn-primary">
+
+    <i class="bi bi-person-plus me-1"></i>
+
+    Thêm nhân viên
+
+</a>
+
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">
+    Quản lý nhân viên
+</li>
+{% endblock %}
+
+{% block page_title %}
+Quản lý nhân viên
+{% endblock %}
+
+{% block content %}
+
+<div class="catalog-page">
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        Giao diện kiểm thử Backend bước 8.7A.7.4.
+    </div>
+
+    {% if error_message %}
+
+        <div class="alert alert-danger">
+            {{ error_message }}
+        </div>
+
+    {% else %}
+
+        <!-- THONG KE -->
+
+        <div class="row g-3 mb-4">
+
+            {% set stat_items = [
+                ('Tổng nhân viên',
+                 stats.TongNhanVien),
+
+                ('Tài khoản hoạt động',
+                 stats.TaiKhoanHoatDong),
+
+                ('Tài khoản bị khóa',
+                 stats.TaiKhoanBiKhoa),
+
+                ('Chưa có tài khoản',
+                 stats.ChuaCoTaiKhoan)
+            ] %}
+
+            {% for label, value in stat_items %}
+
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+
+                        <div class="text-muted">
+                            {{ label }}
+                        </div>
+
+                        <h2 class="mb-0">
+                            {{ value }}
+                        </h2>
+
+                    </div>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- TIM KIEM VA BO LOC -->
+
+        <div class="card mb-4">
+
+            <div class="card-body">
+
+                <form method="GET"
+                      action="{{ url_for('nhanvien.index') }}">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Tìm kiếm
+                            </label>
+
+                            <input type="text"
+                                   name="q"
+                                   class="form-control"
+                                   value="{{ q }}"
+                                   maxlength="255"
+                                   placeholder="Mã, tên, email...">
+
+                        </div>
+
+                        <div class="col-md-2">
+
+                            <label class="form-label">
+                                Giới tính
+                            </label>
+
+                            <select name="gioitinh"
+                                    class="form-select">
+
+                                <option value="">
+                                    Tất cả
+                                </option>
+
+                                <option value="Nam"
+                                    {% if gioitinh == 'Nam' %}
+                                        selected
+                                    {% endif %}>
+                                    Nam
+                                </option>
+
+                                <option value="Nu"
+                                    {% if gioitinh == 'Nu' %}
+                                        selected
+                                    {% endif %}>
+                                    Nữ
+                                </option>
+
+                                <option value="Khac"
+                                    {% if gioitinh == 'Khac' %}
+                                        selected
+                                    {% endif %}>
+                                    Khác
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-2">
+
+                            <label class="form-label">
+                                Vai trò
+                            </label>
+
+                            <select name="vaitro"
+                                    class="form-select">
+
+                                <option value="">
+                                    Tất cả
+                                </option>
+
+                                {% for value, label in [
+                                    ('ADMIN', 'ADMIN'),
+                                    ('STAFF', 'STAFF'),
+                                    ('ChuaCo', 'Chưa cấp')
+                                ] %}
+
+                                <option value="{{ value }}"
+                                    {% if vaitro == value %}
+                                        selected
+                                    {% endif %}>
+                                    {{ label }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-2">
+
+                            <label class="form-label">
+                                Trạng thái
+                            </label>
+
+                            <select name="trangthai"
+                                    class="form-select">
+
+                                <option value="">
+                                    Tất cả
+                                </option>
+
+                                {% for value, label in [
+                                    ('HoatDong', 'Hoạt động'),
+                                    ('BiKhoa', 'Bị khóa'),
+                                    ('ChuaCo', 'Chưa cấp')
+                                ] %}
+
+                                <option value="{{ value }}"
+                                    {% if trangthai == value %}
+                                        selected
+                                    {% endif %}>
+                                    {{ label }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-2
+                                    d-flex
+                                    align-items-end
+                                    gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-search"></i>
+
+                            </button>
+
+                            <a href="{{ url_for('nhanvien.index') }}"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-arrow-clockwise"></i>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <!-- DANH SACH NHAN VIEN -->
+
+        <div class="card">
+
+            <div class="card-body">
+
+                <h5 class="mb-3">
+                    Danh sách nhân viên
+                    ({{ total }} kết quả)
+                </h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Mã NV</th>
+                                <th>Họ tên</th>
+                                <th>Giới tính</th>
+                                <th>Tên đăng nhập</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                                <th>Số phiếu</th>
+                                <th>Chi tiết</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for nv in employees %}
+
+                            <tr>
+
+                                <td class="catalog-code">
+                                    {{ nv.MaNhanVien }}
+                                </td>
+
+                                <td>
+                                    {{ nv.HoTen }}
+
+                                    <div class="small text-muted">
+                                        {{ nv.Email or '—' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if nv.GioiTinh == 'Nu' %}
+                                        Nữ
+                                    {% else %}
+                                        {{ nv.GioiTinh or '—' }}
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ nv.TenDangNhap or '—' }}
+                                </td>
+
+                                <td>
+
+                                    {% if nv.VaiTro == 'ADMIN' %}
+
+                                        <span class="badge text-bg-primary">
+                                            ADMIN
+                                        </span>
+
+                                    {% elif nv.VaiTro == 'STAFF' %}
+
+                                        <span class="badge text-bg-secondary">
+                                            STAFF
+                                        </span>
+
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if not nv.MaTaiKhoan %}
+
+                                        <span class="badge text-bg-warning">
+                                            Chưa cấp
+                                        </span>
+
+                                    {% elif nv.TrangThai == 'HoatDong' %}
+
+                                        <span class="badge text-bg-success">
+                                            Hoạt động
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge text-bg-danger">
+                                            Bị khóa
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ nv.SoPhieuMuon }}
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex gap-1">
+                                        <a class="btn btn-sm btn-outline-primary"
+                                           href="{{ url_for(
+                                               'nhanvien.detail',
+                                               ma_nhan_vien=nv.MaNhanVien
+                                           ) }}"
+                                           title="Xem chi tiết"
+                                           aria-label="Xem chi tiết">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </a>
+
+                                        <a href="{{ url_for(
+                                               'nhanvien.edit',
+                                               ma_nhan_vien=nv.MaNhanVien
+                                           ) }}"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Chỉnh sửa nhân viên"
+                                           aria-label="Chỉnh sửa nhân viên">
+
+                                            <i class="bi bi-pencil-square"></i>
+
+                                        </a>
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="8"
+                                    class="text-center text-muted py-4">
+
+                                    Không tìm thấy nhân viên.
+
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- PHAN TRANG -->
+
+                <div class="d-flex
+                            justify-content-between
+                            align-items-center
+                            flex-wrap
+                            gap-2">
+
+                    <span class="text-muted small">
+
+                        {% if total > 0 %}
+
+                            Hiển thị
+                            {{ (page - 1) * per_page + 1 }}
+                            –
+                            {{ [page * per_page, total] | min }}
+                            trong {{ total }} nhân viên
+
+                        {% else %}
+
+                            Không có kết quả
+
+                        {% endif %}
+
+                    </span>
+
+                    <nav aria-label="Phân trang nhân viên">
+
+                        <ul class="pagination pagination-sm mb-0">
+
+                            {% if page > 1 %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="{{ url_for(
+                                       'nhanvien.index',
+                                       page=page-1,
+                                       q=q,
+                                       gioitinh=gioitinh,
+                                       vaitro=vaitro,
+                                       trangthai=trangthai
+                                   ) }}">
+                                    Trước
+                                </a>
+
+                            </li>
+
+                            {% endif %}
+
+                            <li class="page-item active">
+
+                                <span class="page-link">
+                                    {{ page }}/{{ total_pages }}
+                                </span>
+
+                            </li>
+
+                            {% if page < total_pages %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="{{ url_for(
+                                       'nhanvien.index',
+                                       page=page+1,
+                                       q=q,
+                                       gioitinh=gioitinh,
+                                       vaitro=vaitro,
+                                       trangthai=trangthai
+                                   ) }}">
+                                    Sau
+                                </a>
+
+                            </li>
+
+                            {% endif %}
+
+                        </ul>
+
+                    </nav>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,533 @@
+
+{% extends "base.html" %}
+
+
+{% block title %}
+Chỉnh sửa nhân viên
+{% endblock %}
+
+
+{% block breadcrumb %}
+
+<li class="breadcrumb-item">
+    <a href="{{ url_for('nhanvien.index') }}">
+        Nhân viên
+    </a>
+</li>
+
+<li class="breadcrumb-item">
+
+    <a href="{{ url_for(
+        'nhanvien.detail',
+        ma_nhan_vien=data.MaNhanVien
+    ) }}">
+
+        {{ data.MaNhanVien }}
+
+    </a>
+
+</li>
+
+<li class="breadcrumb-item active">
+    Chỉnh sửa
+</li>
+
+{% endblock %}
+
+
+{% block page_title %}
+Chỉnh sửa nhân viên
+{% endblock %}
+
+
+{% block page_actions %}
+
+<a href="{{ url_for(
+    'nhanvien.detail',
+    ma_nhan_vien=data.MaNhanVien
+) }}"
+   class="btn btn-outline-secondary">
+
+    <i class="bi bi-arrow-left me-1"></i>
+
+    Quay lại
+
+</a>
+
+{% endblock %}
+
+
+{% block content %}
+
+
+{% macro text_field(
+    name,
+    label,
+    max_length,
+    required=false,
+    input_type='text'
+) %}
+
+<div class="mb-3">
+
+    <label for="{{ name }}"
+           class="form-label">
+
+        {{ label }}
+
+        {% if required %}
+
+            <span class="text-danger">*</span>
+
+        {% endif %}
+
+    </label>
+
+    <input type="{{ input_type }}"
+           id="{{ name }}"
+           name="{{ name }}"
+           maxlength="{{ max_length }}"
+           value="{{ data.get(name, '') }}"
+           class="form-control
+           {{ 'is-invalid'
+           if errors.get(name)
+           else '' }}"
+           {% if required %}
+               required
+           {% endif %}>
+
+    {% if errors.get(name) %}
+
+        <div class="invalid-feedback">
+
+            {{ errors[name] }}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endmacro %}
+
+
+<div class="catalog-page">
+
+    <!-- THONG BAO PHAM VI CHINH SUA -->
+
+    <div class="alert alert-info">
+
+        <i class="bi bi-info-circle me-1"></i>
+
+        Bạn chỉ có thể chỉnh sửa thông tin cá nhân
+        của nhân viên. Mã nhân viên, thông tin tài khoản
+        và lịch sử lập phiếu mượn sẽ được giữ nguyên.
+
+    </div>
+
+
+    <form method="POST"
+          action="{{ url_for(
+              'nhanvien.edit',
+              ma_nhan_vien=data.MaNhanVien
+          ) }}">
+
+        <!-- CSRF TOKEN -->
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+
+        <div class="row g-4">
+
+            <!-- THONG TIN NHAN VIEN -->
+
+            <div class="col-lg-8">
+
+                <div class="card">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h5 class="mb-0">
+
+                            <i class="bi bi-person-vcard me-2"></i>
+
+                            Thông tin nhân viên
+
+                        </h5>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <div class="row">
+
+                            <!-- MA NHAN VIEN -->
+
+                            <div class="col-md-4">
+
+                                <div class="mb-3">
+
+                                    <label for="MaNhanVien"
+                                           class="form-label">
+
+                                        Mã nhân viên
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="MaNhanVien"
+                                           class="form-control"
+                                           value="{{ data.MaNhanVien }}"
+                                           readonly>
+
+                                    <div class="form-text">
+
+                                        Không thể thay đổi mã.
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- HO TEN -->
+
+                            <div class="col-md-8">
+
+                                {{ text_field(
+                                    'HoTen',
+                                    'Họ và tên',
+                                    100,
+                                    true
+                                ) }}
+
+                            </div>
+
+
+                            <!-- NGAY SINH -->
+
+                            <div class="col-md-6">
+
+                                <div class="mb-3">
+
+                                    <label for="NgaySinh"
+                                           class="form-label">
+
+                                        Ngày sinh
+
+                                    </label>
+
+                                    <input type="date"
+                                           id="NgaySinh"
+                                           name="NgaySinh"
+                                           value="{{ data.NgaySinh }}"
+                                           min="1000-01-01"
+                                           max="{{ today }}"
+                                           class="form-control
+                                           {{ 'is-invalid'
+                                           if errors.get('NgaySinh')
+                                           else '' }}">
+
+                                    {% if errors.get('NgaySinh') %}
+
+                                        <div class="invalid-feedback">
+
+                                            {{ errors.NgaySinh }}
+
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- GIOI TINH -->
+
+                            <div class="col-md-6">
+
+                                <div class="mb-3">
+
+                                    <label for="GioiTinh"
+                                           class="form-label">
+
+                                        Giới tính
+
+                                    </label>
+
+                                    <select id="GioiTinh"
+                                            name="GioiTinh"
+                                            class="form-select
+                                            {{ 'is-invalid'
+                                            if errors.get('GioiTinh')
+                                            else '' }}">
+
+                                        <option value="">
+                                            Chưa xác định
+                                        </option>
+
+                                        {% for value, label in [
+                                            ('Nam', 'Nam'),
+                                            ('Nu', 'Nữ'),
+                                            ('Khac', 'Khác')
+                                        ] %}
+
+                                            <option value="{{ value }}"
+                                                {% if data.GioiTinh == value %}
+                                                    selected
+                                                {% endif %}>
+
+                                                {{ label }}
+
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    {% if errors.get('GioiTinh') %}
+
+                                        <div class="invalid-feedback">
+
+                                            {{ errors.GioiTinh }}
+
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- SO DIEN THOAI -->
+
+                            <div class="col-md-6">
+
+                                {{ text_field(
+                                    'SoDienThoai',
+                                    'Số điện thoại',
+                                    15,
+                                    false,
+                                    'tel'
+                                ) }}
+
+                            </div>
+
+
+                            <!-- EMAIL -->
+
+                            <div class="col-md-6">
+
+                                {{ text_field(
+                                    'Email',
+                                    'Email',
+                                    100,
+                                    false,
+                                    'email'
+                                ) }}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- DIA CHI -->
+
+                        <div class="mb-3">
+
+                            <label for="DiaChi"
+                                   class="form-label">
+
+                                Địa chỉ
+
+                            </label>
+
+                            <textarea id="DiaChi"
+                                      name="DiaChi"
+                                      rows="4"
+                                      maxlength="255"
+                                      class="form-control
+                                      {{ 'is-invalid'
+                                      if errors.get('DiaChi')
+                                      else '' }}">{{ data.DiaChi }}</textarea>
+
+                            {% if errors.get('DiaChi') %}
+
+                                <div class="invalid-feedback">
+
+                                    {{ errors.DiaChi }}
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="small text-muted">
+
+                            Các trường có dấu
+                            <span class="text-danger">*</span>
+                            là bắt buộc.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- THONG TIN BAO VE DU LIEU -->
+
+            <div class="col-lg-4">
+
+                <div class="card">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h5 class="mb-0">
+
+                            <i class="bi bi-shield-check me-2"></i>
+
+                            Bảo vệ dữ liệu
+
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="catalog-avatar mx-auto mb-3">
+
+                            <i class="bi bi-person-lock"></i>
+
+                        </div>
+
+                        <h5 class="text-center">
+
+                            {{ data.HoTen }}
+
+                        </h5>
+
+                        <p class="text-center text-muted">
+
+                            {{ data.MaNhanVien }}
+
+                        </p>
+
+                        <hr>
+
+                        <div class="d-flex gap-2 mb-3">
+
+                            <i class="bi bi-lock text-primary"></i>
+
+                            <div>
+
+                                <div class="fw-semibold">
+                                    Mã nhân viên
+                                </div>
+
+                                <small class="text-muted">
+                                    Khóa chính không thay đổi.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex gap-2 mb-3">
+
+                            <i class="bi bi-shield-lock text-primary"></i>
+
+                            <div>
+
+                                <div class="fw-semibold">
+                                    Thông tin tài khoản
+                                </div>
+
+                                <small class="text-muted">
+                                    Giữ nguyên tên đăng nhập,
+                                    mật khẩu, vai trò và trạng thái.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            <i class="bi bi-clock-history text-primary"></i>
+
+                            <div>
+
+                                <div class="fw-semibold">
+                                    Lịch sử nghiệp vụ
+                                </div>
+
+                                <small class="text-muted">
+                                    Không thay đổi các phiếu mượn
+                                    đã được lập.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CAC NUT THAO TAC -->
+
+        <div class="card mt-4">
+
+            <div class="card-body">
+
+                <div class="d-flex
+                            justify-content-end
+                            flex-wrap
+                            gap-2">
+
+                    <a href="{{ url_for(
+                        'nhanvien.detail',
+                        ma_nhan_vien=data.MaNhanVien
+                    ) }}"
+                       class="btn btn-outline-secondary">
+
+                        Hủy bỏ
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-check-lg me-1"></i>
+
+                        Lưu thay đổi
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

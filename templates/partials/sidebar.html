@@ -1,0 +1,146 @@
+
+<aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <a href="{{ url_for('index') }}"
+       class="sidebar-brand">
+
+        <i class="bi bi-book-half"></i>
+
+        <span class="brand-text">
+            MINI LIBRARY
+        </span>
+
+    </a>
+
+    <!-- Danh sách menu -->
+    <nav class="sidebar-nav">
+
+        <div class="menu-label">
+            TỔNG QUAN
+        </div>
+
+        <a href="{{ url_for('index') }}"
+           title="Tổng quan"
+           class="sidebar-link
+           {{ 'active' if active_menu == 'dashboard' else '' }}">
+
+            <i class="bi bi-speedometer2"></i>
+            <span>Tổng quan</span>
+
+        </a>
+
+        <!-- QUẢN LÝ DANH MỤC -->
+        <div class="menu-label">
+            QUẢN LÝ DANH MỤC
+        </div>
+
+        {% set menu_items = [
+            ('sach', 'bi-book', 'Đầu sách'),
+            ('cuon-sach', 'bi-bookshelf', 'Cuốn sách'),
+            ('doc-gia', 'bi-people', 'Độc giả'),
+            ('tac-gia', 'bi-person-vcard', 'Tác giả'),
+            ('the-loai', 'bi-tags', 'Thể loại'),
+            ('nhan-vien', 'bi-person-badge', 'Nhân viên')
+        ] %}
+
+        {% set module_endpoints = {
+            'sach': 'sach.index',
+            'cuon-sach': 'cuonsach.index',
+            'doc-gia': 'docgia.index',
+            'tac-gia': 'tacgia.index',
+            'the-loai': 'theloai.index',
+            'nhan-vien': 'nhanvien.index'
+        } %}
+
+        {% set module_blueprints = {
+            'sach': 'sach',
+            'cuon-sach': 'cuonsach',
+            'doc-gia': 'docgia',
+            'tac-gia': 'tacgia',
+            'the-loai': 'theloai',
+            'nhan-vien': 'nhanvien'
+        } %}
+
+        
+{% for slug, icon, label in menu_items %}
+
+    {# Chỉ ADMIN được nhìn thấy mục Nhân viên #}
+
+    {% if slug != 'nhan-vien'
+          or (
+              g.current_user
+              and g.current_user['VaiTro'] == 'ADMIN'
+          )
+    %}
+
+        <a
+            href="{{ url_for(module_endpoints[slug])
+                if slug in module_endpoints
+                else url_for('module_page', slug=slug) }}"
+
+            title="{{ label }}"
+
+            class="sidebar-link {{
+                'active'
+                if (
+                    active_menu == slug
+                    or (
+                        slug in module_blueprints
+                        and request.blueprint
+                            == module_blueprints[slug]
+                    )
+                )
+                else ''
+            }}"
+        >
+
+            <i class="bi {{ icon }}"></i>
+
+            <span>{{ label }}</span>
+
+        </a>
+
+    {% endif %}
+
+{% endfor %}
+
+
+        <!-- NGHIỆP VỤ -->
+        <div class="menu-label">
+            NGHIỆP VỤ
+        </div>
+
+        {% set operation_items = [
+            ('muon-tra', 'bi-clipboard-check', 'Mượn - trả sách'),
+            ('qua-han', 'bi-clock-history', 'Sách quá hạn'),
+            ('thong-ke', 'bi-bar-chart', 'Thống kê')
+        ] %}
+
+        {% for slug, icon, label in operation_items %}
+
+            <a href="{{ url_for('module_page', slug=slug) }}"
+
+               title="{{ label }}"
+
+               class="sidebar-link
+               {{ 'active' if active_menu == slug else '' }}">
+
+                <i class="bi {{ icon }}"></i>
+                <span>{{ label }}</span>
+
+            </a>
+
+        {% endfor %}
+
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-bottom">
+
+        <i class="bi bi-database"></i>
+        <span>MySQL Database</span>
+
+    </div>
+
+</aside>

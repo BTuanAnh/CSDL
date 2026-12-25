@@ -1,0 +1,1172 @@
+
+/* =====================================
+   1. BIẾN CSS
+===================================== */
+
+:root {
+    --sidebar-width: 250px;
+    --sidebar-collapsed-width: 76px;
+    --navbar-height: 68px;
+
+    --sidebar-bg: #172b4d;
+    --sidebar-text: #cbd5e1;
+    --primary-color: #2563eb;
+    --body-bg: #f4f6f9;
+    --text-color: #1e293b;
+    --border-color: #e2e8f0;
+}
+
+
+/* =====================================
+   2. THIẾT LẬP CHUNG
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--body-bg);
+    color: var(--text-color);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* =====================================
+   3. BỐ CỤC CHÍNH
+===================================== */
+
+.app-wrapper {
+    min-height: 100vh;
+}
+
+.main-wrapper {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    transition: margin-left 0.25s ease;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+}
+
+
+/* =====================================
+   4. SIDEBAR
+===================================== */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: var(--sidebar-width);
+
+    background-color: var(--sidebar-bg);
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 1040;
+    overflow: hidden;
+
+    transition: width 0.25s ease,
+                transform 0.25s ease;
+}
+
+.sidebar-brand {
+    height: var(--navbar-height);
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-brand:hover {
+    color: white;
+}
+
+.sidebar-brand i {
+    font-size: 26px;
+    color: #93c5fd;
+}
+
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 12px;
+}
+
+.menu-label {
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+
+    margin: 18px 10px 8px;
+    white-space: nowrap;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 14px;
+    margin-bottom: 4px;
+
+    color: var(--sidebar-text);
+    border-radius: 7px;
+    white-space: nowrap;
+
+    transition: background-color 0.2s,
+                color 0.2s;
+}
+
+.sidebar-link i {
+    width: 22px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-link:hover {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-link.active {
+    color: white;
+    background-color: var(--primary-color);
+    font-weight: 600;
+}
+
+.sidebar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 16px 8px;
+
+    color: #94a3b8;
+    font-size: 12px;
+    white-space: nowrap;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+
+/* =====================================
+   5. NAVBAR
+===================================== */
+
+.top-navbar {
+    min-height: var(--navbar-height);
+    background-color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 24px;
+
+    border-bottom: 1px solid var(--border-color);
+
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.sidebar-toggle {
+    color: #475569;
+    font-size: 24px;
+    padding: 4px 8px;
+}
+
+.sidebar-toggle:hover {
+    background-color: #f1f5f9;
+}
+
+.navbar-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background-color: #dbeafe;
+    color: var(--primary-color);
+
+    font-size: 20px;
+}
+
+.user-name {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.user-role {
+    color: #64748b;
+    font-size: 11px;
+}
+
+
+/* =====================================
+   6. NỘI DUNG TRANG
+===================================== */
+
+.breadcrumb {
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.breadcrumb a {
+    color: var(--primary-color);
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 24px;
+}
+
+.page-heading h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0;
+}
+
+
+/* =====================================
+   7. CARD VÀ BẢNG DỮ LIỆU
+===================================== */
+
+.card {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.card-header {
+    background-color: white;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.card-header h5 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.table {
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table th,
+.table td {
+    padding: 12px;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+
+/* =====================================
+   8. FOOTER
+===================================== */
+
+.app-footer {
+    background-color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    padding: 18px 24px;
+
+    color: #64748b;
+    font-size: 12px;
+
+    border-top: 1px solid var(--border-color);
+}
+
+
+/* =====================================
+   9. SIDEBAR THU GỌN
+===================================== */
+
+.sidebar-collapsed .sidebar {
+    width: var(--sidebar-collapsed-width);
+}
+
+.sidebar-collapsed .main-wrapper {
+    margin-left: var(--sidebar-collapsed-width);
+}
+
+.sidebar-collapsed .brand-text,
+.sidebar-collapsed .menu-label,
+.sidebar-collapsed .sidebar-link span,
+.sidebar-collapsed .sidebar-bottom span {
+    display: none;
+}
+
+.sidebar-collapsed .sidebar-link {
+    justify-content: center;
+    padding: 12px 0;
+}
+
+.sidebar-overlay {
+    display: none;
+}
+
+
+/* =====================================
+   10. RESPONSIVE
+===================================== */
+
+@media (max-width: 991.98px) {
+
+    .sidebar,
+    .sidebar-collapsed .sidebar {
+        width: var(--sidebar-width);
+        transform: translateX(-100%);
+    }
+
+    .main-wrapper,
+    .sidebar-collapsed .main-wrapper {
+        margin-left: 0;
+    }
+
+    .sidebar-open .sidebar {
+        transform: translateX(0);
+    }
+
+    .sidebar-open .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+
+        background-color: rgba(0, 0, 0, 0.45);
+        z-index: 1035;
+    }
+
+    .sidebar-collapsed .brand-text,
+    .sidebar-collapsed .menu-label,
+    .sidebar-collapsed .sidebar-link span,
+    .sidebar-collapsed .sidebar-bottom span {
+        display: initial;
+    }
+
+    .sidebar-collapsed .sidebar-link {
+        justify-content: flex-start;
+        padding: 12px 14px;
+    }
+
+    .main-content {
+        padding: 16px;
+    }
+
+    .top-navbar {
+        padding: 12px 16px;
+    }
+}
+
+@media (max-width: 575.98px) {
+
+    .page-heading h1 {
+        font-size: 22px;
+    }
+
+    .card-body {
+        padding: 14px;
+    }
+
+    .app-footer {
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+
+
+/* =====================================
+   11. DASHBOARD - STAT CARDS
+===================================== */
+
+.stat-card {
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.07);
+}
+
+.stat-card .card-body {
+    padding: 22px;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #64748b;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.stat-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+    font-size: 26px;
+}
+
+
+/* =====================================
+   12. MÀU SẮC CÁC THẺ THỐNG KÊ
+===================================== */
+
+.stat-text-primary {
+    color: #2563eb;
+}
+
+.stat-icon-primary {
+    color: #2563eb;
+    background-color: #dbeafe;
+}
+
+.stat-text-teal {
+    color: #0d9488;
+}
+
+.stat-icon-teal {
+    color: #0d9488;
+    background-color: #ccfbf1;
+}
+
+.stat-text-purple {
+    color: #7c3aed;
+}
+
+.stat-icon-purple {
+    color: #7c3aed;
+    background-color: #ede9fe;
+}
+
+.stat-text-warning {
+    color: #d97706;
+}
+
+.stat-icon-warning {
+    color: #d97706;
+    background-color: #fef3c7;
+}
+
+.stat-text-success {
+    color: #16a34a;
+}
+
+.stat-icon-success {
+    color: #16a34a;
+    background-color: #dcfce7;
+}
+
+.stat-text-danger {
+    color: #dc2626;
+}
+
+.stat-icon-danger {
+    color: #dc2626;
+    background-color: #fee2e2;
+}
+
+
+/* =====================================
+   13. DASHBOARD - CHARTS
+===================================== */
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+.chart-container-wide {
+    height: 320px;
+}
+
+.chart-empty {
+    min-height: 300px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    color: #94a3b8;
+    text-align: center;
+}
+
+.chart-empty p {
+    margin-bottom: 0;
+}
+
+
+/* =====================================
+   14. DASHBOARD - RESPONSIVE
+===================================== */
+
+@media (max-width: 575.98px) {
+
+    .stat-card .card-body {
+        padding: 16px;
+    }
+
+    .stat-value {
+        font-size: 28px;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 22px;
+    }
+
+    .chart-container {
+        height: 260px;
+    }
+
+    .chart-container-wide {
+        height: 280px;
+    }
+
+}
+
+
+
+/* =====================================
+   QUAN LY CUON SACH
+===================================== */
+
+.copy-book-name {
+    min-width: 170px;
+    max-width: 280px;
+    overflow-wrap: anywhere;
+}
+
+.copy-book-name a {
+    color: #1e293b;
+}
+
+.copy-book-name a:hover {
+    color: #2563eb;
+}
+
+
+/* =====================================
+   BANG DU LIEU CUON SACH
+===================================== */
+
+.table td .badge {
+    font-weight: 500;
+}
+
+.table td .btn {
+    flex-shrink: 0;
+}
+
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 575.98px) {
+
+    .copy-book-name {
+        min-width: 150px;
+    }
+
+}
+
+
+
+
+/* =====================================
+   MODULE: QUẢN LÝ ĐỘC GIẢ
+   ===================================== */
+
+/* Tiêu đề trang */
+.docgia-page h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* Card */
+.docgia-page .card {
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+}
+
+/* Card Header */
+.docgia-page .card-header {
+    border-bottom: 1px solid #e9ecef;
+    border-radius: 12px 12px 0 0;
+}
+
+/* Card Footer */
+.docgia-page .card-footer {
+    border-top: 1px solid #e9ecef;
+    border-radius: 0 0 12px 12px;
+}
+
+/* Các chỉ số thống kê */
+.docgia-page .card-body h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Bảng dữ liệu */
+.docgia-page .table {
+    font-size: 0.875rem;
+}
+
+/* Tiêu đề cột */
+.docgia-page .table thead th {
+    padding: 14px 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    background-color: #f8fafc;
+    color: #475569;
+}
+
+/* Nội dung bảng */
+.docgia-page .table tbody td {
+    padding: 13px 12px;
+    vertical-align: middle;
+}
+
+/* Hiệu ứng khi di chuột qua bản ghi */
+.docgia-page .table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+/* Mã độc giả */
+.docgia-page .reader-code {
+    color: #2563eb;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Nút thao tác */
+.docgia-page .table .btn-sm {
+    min-width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+}
+
+/* Badge thống kê và trạng thái */
+.docgia-page .badge {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Label của form */
+.docgia-page .form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* Ô nhập liệu */
+.docgia-page .form-control,
+.docgia-page .form-select {
+    min-height: 42px;
+    border-radius: 8px;
+}
+
+/* Hiệu ứng focus */
+.docgia-page .form-control:focus,
+.docgia-page .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+}
+
+/* Trường không được chỉnh sửa */
+.docgia-page input[readonly] {
+    background-color: #f1f5f9;
+    cursor: not-allowed;
+}
+
+/* Textarea */
+.docgia-page textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Avatar độc giả */
+.docgia-page .reader-avatar {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background-color: #e8f0fe;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+}
+
+/* Phân trang */
+.docgia-page .pagination .page-link {
+    min-width: 34px;
+    text-align: center;
+}
+
+/* Hiển thị trên màn hình nhỏ */
+@media (max-width: 767.98px) {
+
+    .docgia-page h3 {
+        font-size: 1.25rem;
+    }
+
+    .docgia-page .card-body h2 {
+        font-size: 1.5rem;
+    }
+
+    .docgia-page .table {
+        font-size: 0.8rem;
+    }
+
+    .docgia-page .table thead th,
+    .docgia-page .table tbody td {
+        padding: 10px;
+    }
+
+    .docgia-page .reader-avatar {
+        width: 72px;
+        height: 72px;
+        font-size: 34px;
+    }
+
+}
+
+
+
+
+/* =====================================
+   MODULE: QUẢN LÝ DANH MỤC
+   TÁC GIẢ - THỂ LOẠI - NHÂN VIÊN
+===================================== */
+
+/* Mã đối tượng */
+
+.catalog-page .catalog-code {
+    color: var(--primary-color);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* Tên đối tượng */
+
+.catalog-page .catalog-name {
+    min-width: 160px;
+    max-width: 320px;
+    overflow-wrap: anywhere;
+    font-weight: 500;
+}
+
+.catalog-page .catalog-name a {
+    color: var(--text-color);
+    transition: color 0.2s ease;
+}
+
+.catalog-page .catalog-name a:hover {
+    color: var(--primary-color);
+}
+
+
+/* Nhóm nút thao tác */
+
+.catalog-page .catalog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.catalog-page .catalog-actions form {
+    margin: 0;
+}
+
+.catalog-page .catalog-actions .btn-sm {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+
+/* Form nhập liệu */
+
+.catalog-page .catalog-form-card {
+    max-width: 1000px;
+}
+
+.catalog-page .form-label {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.catalog-page .form-control,
+.catalog-page .form-select {
+    min-height: 42px;
+    border-radius: 8px;
+}
+
+.catalog-page .form-control:focus,
+.catalog-page .form-select:focus {
+    box-shadow: 0 0 0 3px
+        rgba(37, 99, 235, 0.12);
+}
+
+.catalog-page input[readonly] {
+    background-color: #f1f5f9;
+    cursor: not-allowed;
+}
+
+.catalog-page textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.catalog-page .form-text {
+    font-size: 12px;
+    color: #64748b;
+}
+
+
+/* Badge */
+
+.catalog-page .badge {
+    padding: 6px 10px;
+    font-weight: 500;
+}
+
+
+/* Avatar */
+
+.catalog-page .catalog-avatar {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background-color: #dbeafe;
+    color: var(--primary-color);
+
+    font-size: 42px;
+}
+
+
+/* Thông tin chi tiết */
+
+.catalog-page .catalog-info dt {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.catalog-page .catalog-info dd {
+    color: var(--text-color);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.catalog-page .catalog-info dd:last-child {
+    margin-bottom: 0;
+}
+
+
+/* Nội dung mô tả */
+
+.catalog-page .catalog-description {
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Trạng thái không có dữ liệu */
+
+.catalog-page .catalog-empty {
+    min-height: 160px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    color: #94a3b8;
+    text-align: center;
+}
+
+.catalog-page .catalog-empty i {
+    font-size: 38px;
+}
+
+.catalog-page .catalog-empty p {
+    margin: 0;
+}
+
+
+/* Phân trang */
+
+.catalog-page .pagination .page-link {
+    min-width: 34px;
+    text-align: center;
+}
+
+
+/* =====================================
+   RESPONSIVE - QUẢN LÝ DANH MỤC
+===================================== */
+
+@media (max-width: 767.98px) {
+
+    .catalog-page .catalog-name {
+        min-width: 140px;
+    }
+
+    .catalog-page .catalog-avatar {
+        width: 72px;
+        height: 72px;
+        font-size: 34px;
+    }
+
+    .catalog-page .table th,
+    .catalog-page .table td {
+        padding: 10px;
+    }
+
+    .catalog-page .catalog-actions {
+        gap: 4px;
+    }
+
+}
+
+
+
+
+
+
+/* ==========================================
+   AUTHORIZATION - HTTP 403 ERROR PAGE
+   ========================================== */
+
+.permission-error-card {
+    border-radius: 12px;
+}
+
+.permission-error-content {
+    min-height: 420px;
+    padding: 48px 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.permission-error-icon {
+    width: 96px;
+    height: 96px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 20px;
+
+    border-radius: 50%;
+
+    background: #fee2e2;
+    color: #dc2626;
+
+    font-size: 46px;
+}
+
+.permission-error-code {
+    margin-bottom: 12px;
+
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+
+    color: #dc2626;
+}
+
+.permission-error-title {
+    margin-bottom: 14px;
+
+    font-size: 24px;
+    font-weight: 700;
+
+    color: #1e293b;
+}
+
+.permission-error-description {
+    max-width: 480px;
+    margin-bottom: 20px;
+
+    font-size: 14px;
+    line-height: 1.8;
+
+    color: #64748b;
+}
+
+.permission-error-role {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    margin-bottom: 24px;
+
+    font-size: 13px;
+    color: #64748b;
+}
+
+.permission-error-actions .btn {
+    min-height: 42px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 575.98px) {
+
+    .permission-error-content {
+        min-height: 350px;
+        padding: 32px 12px;
+    }
+
+    .permission-error-icon {
+        width: 76px;
+        height: 76px;
+        font-size: 36px;
+    }
+
+    .permission-error-code {
+        font-size: 52px;
+    }
+
+    .permission-error-title {
+        font-size: 20px;
+    }
+
+}

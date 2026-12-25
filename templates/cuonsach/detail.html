@@ -1,0 +1,428 @@
+
+{% extends "base.html" %}
+
+{% block title %}Chi tiết cuốn sách{% endblock %}
+
+{% block page_title %}Chi tiết cuốn sách{% endblock %}
+
+
+{% block breadcrumb %}
+
+<li class="breadcrumb-item">
+
+    <a href="{{ url_for('cuonsach.index') }}">
+        Cuốn sách
+    </a>
+
+</li>
+
+<li class="breadcrumb-item active">
+
+    {{ copy.MaCuonSach }}
+
+</li>
+
+{% endblock %}
+
+
+{% block page_actions %}
+
+<div class="d-flex flex-wrap gap-2">
+
+    <a href="{{ url_for('cuonsach.index') }}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left me-1"></i>
+        Quay lại
+
+    </a>
+
+    <a href="{{ url_for(
+        'cuonsach.edit',
+        ma_cuon_sach=copy.MaCuonSach
+    ) }}"
+       class="btn btn-warning">
+
+        <i class="bi bi-pencil-square me-1"></i>
+        Chỉnh sửa
+
+    </a>
+
+    <button type="button"
+            class="btn btn-outline-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#deleteCopyModal">
+
+        <i class="bi bi-trash me-1"></i>
+        Xóa
+
+    </button>
+
+</div>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- 1. THÔNG TIN CUỐN SÁCH -->
+
+<div class="card mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div class="book-detail-icon">
+
+                <i class="bi bi-book-half"></i>
+
+            </div>
+
+            <div>
+
+                <h3 class="mb-1">
+                    {{ copy.TenSach }}
+                </h3>
+
+                <div class="text-muted">
+
+                    Mã cuốn sách: {{ copy.MaCuonSach }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+
+                <small class="text-muted d-block">
+                    Mã cuốn sách
+                </small>
+
+                <div class="fw-semibold">
+                    {{ copy.MaCuonSach }}
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <small class="text-muted d-block">
+                    Đầu sách
+                </small>
+
+                <a href="{{ url_for(
+                    'sach.detail',
+                    ma_sach=copy.MaSach
+                ) }}"
+                   class="text-decoration-none fw-semibold">
+
+                    {{ copy.MaSach }}
+                    — {{ copy.TenSach }}
+
+                </a>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <small class="text-muted d-block">
+                    Ngày nhập
+                </small>
+
+                {{ copy.NgayNhap.strftime('%d/%m/%Y') }}
+
+            </div>
+
+            <div class="col-md-6">
+
+                <small class="text-muted d-block">
+                    Tình trạng vật lý
+                </small>
+
+                {{ conditions[copy.TinhTrangVatLy] }}
+
+            </div>
+
+            <div class="col-md-6">
+
+                <small class="text-muted d-block mb-1">
+                    Trạng thái
+                </small>
+
+                {% set status_color = {
+                    'CoSan': 'success',
+                    'DangMuon': 'warning',
+                    'KhongKhaDung': 'danger'
+                } %}
+
+                <span class="badge text-bg-{{ status_color[copy.TrangThai] }}">
+
+                    {{ statuses[copy.TrangThai] }}
+
+                </span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <small class="text-muted d-block">
+                    Tổng lượt mượn
+                </small>
+
+                <div class="fw-semibold">
+                    {{ copy.SoLuotMuon }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- 2. LỊCH SỬ MƯỢN TRẢ -->
+
+<div class="card">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+
+            <i class="bi bi-clock-history me-1"></i>
+
+            Lịch sử mượn trả
+
+        </h5>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Độc giả</th>
+                        <th>Ngày mượn</th>
+                        <th>Hạn trả</th>
+                        <th>Ngày trả</th>
+                        <th>Tình trạng lúc trả</th>
+                        <th>Trạng thái</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in history %}
+
+                    <tr>
+
+                        <td class="fw-semibold">
+                            {{ item.MaPhieu }}
+                        </td>
+
+                        <td>
+
+                            {{ item.HoTen }}
+
+                            <small class="text-muted d-block">
+                                {{ item.MaDocGia }}
+                            </small>
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            {{ item.NgayMuon.strftime('%d/%m/%Y') }}
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            {{ item.HanTra.strftime('%d/%m/%Y') }}
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            {% if item.NgayTra %}
+
+                                {{ item.NgayTra.strftime('%d/%m/%Y') }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ conditions.get(
+                                item.TinhTrangLucTra, '—'
+                            ) }}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.TrangThaiMuon == 'DaTra' %}
+
+                                <span class="badge text-bg-success">
+                                    Đã trả
+                                </span>
+
+                            {% elif item.TrangThaiMuon == 'QuaHan' %}
+
+                                <span class="badge text-bg-danger">
+                                    Quá hạn
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge text-bg-warning">
+                                    Đang mượn
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="text-center text-muted py-5">
+
+                            <i class="bi bi-clock-history fs-1 d-block mb-2"></i>
+
+                            Cuốn sách chưa có lịch sử mượn trả.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- 3. MODAL XÓA -->
+
+<div class="modal fade"
+     id="deleteCopyModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Xác nhận xóa
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Đóng">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <p>
+                    Cuốn sách: <strong>{{ copy.MaCuonSach }}</strong>
+                </p>
+
+                {% if copy.SoLuotMuon > 0 %}
+
+                    <div class="alert alert-warning mb-0">
+
+                        Cuốn sách đã có lịch sử mượn trả
+                        nên không thể xóa.
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-danger mb-0">
+
+                        Bạn có chắc chắn muốn xóa cuốn sách này?
+
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+
+                    Hủy
+
+                </button>
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'cuonsach.delete',
+                          ma_cuon_sach=copy.MaCuonSach
+                      ) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="btn btn-danger"
+                            {% if copy.SoLuotMuon > 0 %}
+                                disabled
+                            {% endif %}>
+
+                        Xác nhận xóa
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

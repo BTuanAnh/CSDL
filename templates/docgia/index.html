@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý độc giả{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid docgia-page">
+
+    <!-- Tiêu đề -->
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+            <h3 class="mb-1">Quản lý độc giả</h3>
+            <p class="text-muted mb-0">
+                Quản lý thông tin và lịch sử mượn sách
+            </p>
+        </div>
+
+        <a href="{{ url_for('docgia.add') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i>
+            Thêm độc giả
+        </a>
+
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="text-muted">
+                        Tổng độc giả
+                    </div>
+                    <h2 class="text-primary mb-0">
+                        {{ stats.TongDocGia }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="text-muted">
+                        Độc giả đang mượn
+                    </div>
+                    <h2 class="text-success mb-0">
+                        {{ stats.DocGiaDangMuon }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="text-muted">
+                        Độc giả có sách quá hạn
+                    </div>
+                    <h2 class="text-danger mb-0">
+                        {{ stats.DocGiaQuaHan }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Tìm kiếm và lọc -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET" action="{{ url_for('docgia.index') }}" class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Tìm kiếm
+                    </label>
+
+                    <input type="text" name="q" class="form-control" value="{{ q }}"
+                        placeholder="Mã, họ tên, email, SĐT">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Giới tính
+                    </label>
+
+                    <select name="gioitinh" class="form-select">
+
+                        <option value="">Tất cả</option>
+
+                        <option value="Nam" {% if gioitinh=='Nam' %} selected {% endif %}>
+                            Nam
+                        </option>
+
+                        <option value="Nu" {% if gioitinh=='Nu' %} selected {% endif %}>
+                            Nữ
+                        </option>
+
+                        <option value="Khac" {% if gioitinh=='Khac' %} selected {% endif %}>
+                            Khác
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex
+                            align-items-end gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i>
+                        Tìm
+                    </button>
+
+                    <a href="{{ url_for('docgia.index') }}" class="btn btn-outline-secondary">
+                        Đặt lại
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Danh sách độc giả -->
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <strong>Danh sách độc giả</strong>
+            <span class="text-muted">
+                ({{ total }} kết quả)
+            </span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã độc giả</th>
+                        <th>Họ tên</th>
+                        <th>Giới tính</th>
+                        <th>Số điện thoại</th>
+                        <th>Email</th>
+                        <th>Đang mượn</th>
+                        <th>Quá hạn</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for dg in docgias %}
+
+                    <tr>
+
+                        <td>
+                            {{ (page - 1) * page_size
+                            + loop.index }}
+                        </td>
+
+                        <td>
+                            <span class="reader-code">
+                                {{ dg.MaDocGia }}
+                            </span>
+                        </td>
+
+                        <td>{{ dg.HoTen }}</td>
+
+                        <td>
+                            {{ {
+                            'Nam': 'Nam',
+                            'Nu': 'Nữ',
+                            'Khac': 'Khác'
+                            }.get(dg.GioiTinh, '—') }}
+                        </td>
+
+                        <td>{{ dg.SoDienThoai or '—' }}</td>
+
+                        <td>{{ dg.Email or '—' }}</td>
+
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ dg.SoDangMuon }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if dg.SoQuaHan > 0 %}
+                            <span class="badge bg-danger">
+                                {{ dg.SoQuaHan }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">0</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex gap-1">
+
+                                <!-- Xem chi tiết -->
+                                <a href="{{ url_for(
+                                    'docgia.detail',
+                                    ma_docgia=dg.MaDocGia
+                                ) }}" class="btn btn-sm
+                                          btn-outline-info" title="Xem chi tiết">
+
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <!-- Sửa -->
+                                <a href="{{ url_for(
+                                    'docgia.edit',
+                                    ma_docgia=dg.MaDocGia
+                                ) }}" class="btn btn-sm
+                                          btn-outline-warning" title="Chỉnh sửa">
+
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <!-- Xóa -->
+                                {% if dg.SoPhieuMuon == 0 %}
+
+                                <form method="POST" action="{{ url_for(
+                                          'docgia.delete',
+                                          ma_docgia=dg.MaDocGia
+                                      ) }}" onsubmit="return confirm(
+                                          'Bạn có chắc muốn xóa độc giả này?'
+                                      );">
+
+                                    <!-- CSRF Token -->
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                    <button type="submit" class="btn btn-sm
+                                                   btn-outline-danger" title="Xóa">
+
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                </form>
+
+                                {% else %}
+
+                                <button class="btn btn-sm
+                                               btn-outline-secondary" disabled title="Đã có lịch sử mượn">
+
+                                    <i class="bi bi-lock"></i>
+                                </button>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+
+                            Không tìm thấy độc giả.
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Phân trang -->
+        <div class="card-footer bg-white">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                <small class="text-muted">
+                    Trang {{ page }}/{{ total_pages }}
+                    - Tổng {{ total }} độc giả
+                </small>
+
+                <nav>
+
+                    <ul class="pagination pagination-sm mb-0">
+
+                        <li class="page-item
+                            {% if page <= 1 %}disabled{% endif %}">
+
+                            <a class="page-link" href="{{ url_for(
+                                   'docgia.index',
+                                   page=page-1,
+                                   q=q,
+                                   gioitinh=gioitinh
+                               ) }}">
+                                Trước
+                            </a>
+
+                        </li>
+
+                        {% for p in range(
+                        [1, page-2]|max,
+                        [total_pages, page+2]|min + 1
+                        ) %}
+
+                        <li class="page-item
+                            {% if p == page %}active{% endif %}">
+
+                            <a class="page-link" href="{{ url_for(
+                                   'docgia.index',
+                                   page=p,
+                                   q=q,
+                                   gioitinh=gioitinh
+                               ) }}">
+                                {{ p }}
+                            </a>
+
+                        </li>
+
+                        {% endfor %}
+
+                        <li class="page-item
+                            {% if page >= total_pages %}
+                                disabled
+                            {% endif %}">
+
+                            <a class="page-link" href="{{ url_for(
+                                   'docgia.index',
+                                   page=page+1,
+                                   q=q,
+                                   gioitinh=gioitinh
+                               ) }}">
+                                Sau
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+
+{% block title %}
+Chi tiết nhân viên
+{% endblock %}
+
+{% block breadcrumb %}
+
+<li class="breadcrumb-item">
+
+    <a href="{{ url_for('nhanvien.index') }}">
+        Nhân viên
+    </a>
+
+</li>
+
+<li class="breadcrumb-item active">
+    Chi tiết
+</li>
+
+{% endblock %}
+
+{% block page_title %}
+Chi tiết nhân viên
+{% endblock %}
+
+{% block page_actions %}
+
+{% if employee and not error_message %}
+<a href="{{ url_for(
+    'nhanvien.edit',
+    ma_nhan_vien=employee.MaNhanVien
+) }}"
+   class="btn btn-primary">
+
+    <i class="bi bi-pencil-square me-1"></i>
+
+    Chỉnh sửa
+
+</a>
+{% endif %}
+
+<a href="{{ url_for('nhanvien.index') }}"
+   class="btn btn-outline-secondary">
+
+    <i class="bi bi-arrow-left"></i>
+    Quay lại
+
+</a>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="catalog-page">
+
+    <div class="alert alert-info">
+        Giao diện kiểm thử Backend bước 8.7A.7.4.
+    </div>
+
+    {% if error_message %}
+
+        <div class="alert alert-danger">
+            {{ error_message }}
+        </div>
+
+    {% else %}
+
+        <!-- HO SO VA TAI KHOAN -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-6">
+
+                <div class="card h-100">
+
+                    <div class="card-body">
+
+                        <h5 class="mb-3">
+                            Thông tin nhân viên
+                        </h5>
+
+                        <dl class="row mb-0">
+
+                            <dt class="col-5">Mã nhân viên</dt>
+                            <dd class="col-7">
+                                {{ employee.MaNhanVien }}
+                            </dd>
+
+                            <dt class="col-5">Họ tên</dt>
+                            <dd class="col-7">
+                                {{ employee.HoTen }}
+                            </dd>
+
+                            <dt class="col-5">Ngày sinh</dt>
+                            <dd class="col-7">
+
+                                {% if employee.NgaySinh %}
+
+                                    {{ employee.NgaySinh.strftime(
+                                        '%d/%m/%Y'
+                                    ) }}
+
+                                {% else %}
+                                    —
+                                {% endif %}
+
+                            </dd>
+
+                            <dt class="col-5">Giới tính</dt>
+                            <dd class="col-7">
+
+                                {% if employee.GioiTinh == 'Nu' %}
+                                    Nữ
+                                {% else %}
+                                    {{ employee.GioiTinh or '—' }}
+                                {% endif %}
+
+                            </dd>
+
+                            <dt class="col-5">Điện thoại</dt>
+                            <dd class="col-7">
+                                {{ employee.SoDienThoai or '—' }}
+                            </dd>
+
+                            <dt class="col-5">Email</dt>
+                            <dd class="col-7 text-break">
+                                {{ employee.Email or '—' }}
+                            </dd>
+
+                            <dt class="col-5">Địa chỉ</dt>
+                            <dd class="col-7 text-break">
+                                {{ employee.DiaChi or '—' }}
+                            </dd>
+
+                        </dl>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-lg-6">
+
+                <div class="card h-100">
+
+                    <div class="card-body">
+
+                        <h5 class="mb-3">
+                            Thông tin tài khoản
+                        </h5>
+
+                        {% if has_account %}
+
+                            <dl class="row">
+
+                                <dt class="col-5">Mã tài khoản</dt>
+                                <dd class="col-7">
+                                    {{ employee.MaTaiKhoan }}
+                                </dd>
+
+                                <dt class="col-5">Tên đăng nhập</dt>
+                                <dd class="col-7 text-break">
+                                    {{ employee.TenDangNhap }}
+                                </dd>
+
+                                <dt class="col-5">Vai trò</dt>
+                                <dd class="col-7">
+                                    {{ employee.VaiTro }}
+                                </dd>
+
+                                <dt class="col-5">Trạng thái</dt>
+                                <dd class="col-7">
+
+                                    {% if employee.TrangThai == 'HoatDong' %}
+                                        Hoạt động
+                                    {% else %}
+                                        Bị khóa
+                                    {% endif %}
+
+                                </dd>
+
+                                <dt class="col-5">Ngày tạo</dt>
+                                <dd class="col-7">
+
+                                    {% if employee.NgayTao %}
+
+                                        {{ employee.NgayTao.strftime(
+                                            '%d/%m/%Y %H:%M'
+                                        ) }}
+
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </dd>
+
+                            </dl>
+
+                            {% if is_admin_account %}
+
+                                <div class="alert alert-primary mb-0">
+
+                                    <i class="bi bi-shield-check"></i>
+
+                                    Tài khoản ADMIN được bảo vệ.
+
+                                </div>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            <div class="alert alert-warning mb-0">
+
+                                Nhân viên chưa được cấp tài khoản.
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- THONG KE NGHIEP VU -->
+
+        <div class="row g-3 mb-4">
+
+            {% set loan_items = [
+
+                ('Tổng phiếu mượn',
+                 loan_stats.TongPhieuMuon),
+
+                ('Tổng lượt mượn',
+                 loan_stats.TongLuotMuon),
+
+                ('Đang mượn',
+                 loan_stats.DangMuon),
+
+                ('Đã trả',
+                 loan_stats.DaTra),
+
+                ('Quá hạn',
+                 loan_stats.QuaHan),
+
+                ('Phiếu chưa hoàn tất',
+                 loan_stats.PhieuChuaHoanTat)
+
+            ] %}
+
+            {% for label, value in loan_items %}
+
+            <div class="col-6 col-md-4 col-xl-2">
+
+                <div class="card h-100">
+
+                    <div class="card-body">
+
+                        <div class="small text-muted">
+                            {{ label }}
+                        </div>
+
+                        <h3 class="mb-0">
+                            {{ value }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- LICH SU LAP PHIEU MUON -->
+
+        <div class="card mb-4">
+
+            <div class="card-body">
+
+                <h5 class="mb-3">
+                    Lịch sử lập phiếu mượn
+                </h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Mã phiếu</th>
+                                <th>Độc giả</th>
+                                <th>Ngày mượn</th>
+                                <th>Hạn trả</th>
+                                <th>Số cuốn</th>
+                                <th>Đã trả</th>
+                                <th>Chưa trả</th>
+                                <th>Quá hạn</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for pm in loan_history %}
+
+                            <tr>
+
+                                <td>{{ pm.MaPhieu }}</td>
+
+                                <td>
+                                    {{ pm.TenDocGia }}
+
+                                    <div class="small text-muted">
+                                        {{ pm.MaDocGia }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ pm.NgayMuon.strftime('%d/%m/%Y') }}
+                                </td>
+
+                                <td>
+                                    {{ pm.HanTra.strftime('%d/%m/%Y') }}
+                                </td>
+
+                                <td>{{ pm.SoCuonSach }}</td>
+
+                                <td>{{ pm.SoCuonDaTra }}</td>
+
+                                <td>{{ pm.SoCuonChuaTra }}</td>
+
+                                <td>{{ pm.SoCuonQuaHan }}</td>
+
+                                <td>
+
+                                    {% if pm.TrangThaiPhieu == 'DaTra' %}
+
+                                        <span class="badge text-bg-success">
+                                            Đã trả
+                                        </span>
+
+                                    {% elif pm.TrangThaiPhieu == 'QuaHan' %}
+
+                                        <span class="badge text-bg-danger">
+                                            Quá hạn
+                                        </span>
+
+                                    {% elif pm.TrangThaiPhieu == 'DangMuon' %}
+
+                                        <span class="badge text-bg-primary">
+                                            Đang mượn
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge text-bg-warning">
+                                            Chưa có chi tiết
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td colspan="9"
+                                    class="text-center text-muted py-4">
+
+                                    Nhân viên chưa lập phiếu mượn nào.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- KIEM TRA DIEU KIEN XOA -->
+
+        {% if is_admin_account %}
+
+            <div class="alert alert-warning">
+
+                Không được xóa nhân viên gắn với tài khoản ADMIN.
+
+            </div>
+
+        {% elif has_loan_history %}
+
+            <div class="alert alert-warning">
+
+                Không được xóa nhân viên đã có lịch sử lập phiếu mượn.
+
+            </div>
+
+        {% elif can_delete %}
+
+            <div class="alert alert-success">
+
+                Nhân viên đáp ứng điều kiện xóa theo dữ liệu hiện tại.
+
+                Chức năng xóa chưa được triển khai.
+
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

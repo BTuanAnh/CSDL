@@ -1,0 +1,302 @@
+
+{% extends "base.html" %}
+
+
+{% block title %}
+
+    {{ 'Sửa thể loại' if is_edit else 'Thêm thể loại' }}
+
+{% endblock %}
+
+
+{% block breadcrumb %}
+
+    <li class="breadcrumb-item">
+
+        <a href="{{ url_for('theloai.index') }}">
+
+            Thể loại
+
+        </a>
+
+    </li>
+
+    <li class="breadcrumb-item active"
+        aria-current="page">
+
+        {{ 'Chỉnh sửa' if is_edit else 'Thêm mới' }}
+
+    </li>
+
+{% endblock %}
+
+
+{% block page_title %}
+
+    {{ 'Chỉnh sửa thể loại'
+       if is_edit
+       else 'Thêm thể loại' }}
+
+{% endblock %}
+
+
+{% block page_actions %}
+
+    <a href="{{ url_for('theloai.index') }}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left me-1"></i>
+        Quay lại danh sách
+
+    </a>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="catalog-page">
+
+    <div class="card catalog-form-card">
+
+        <div class="card-header">
+
+            <h5>
+
+                <i class="bi bi-tags me-2"></i>
+                Thông tin thể loại
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if errors %}
+
+                <div class="alert alert-warning">
+
+                    <i class="bi bi-exclamation-circle me-1"></i>
+
+                    Vui lòng kiểm tra lại các trường dữ liệu.
+
+                </div>
+
+            {% endif %}
+
+
+            <form method="POST"
+
+                  action="{{ url_for(
+                      'theloai.edit',
+                      ma_theloai=category.MaTheLoai
+                  ) if is_edit else url_for('theloai.add') }}">
+
+
+                <!-- CSRF Token -->
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+
+                <div class="row g-4">
+
+
+                    <!-- Mã thể loại -->
+
+                    <div class="col-12 col-md-4">
+
+                        <label for="MaTheLoai"
+                               class="form-label">
+
+                            Mã thể loại
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input type="text"
+
+                               id="MaTheLoai"
+                               name="MaTheLoai"
+
+                               class="form-control
+                               {{ 'is-invalid'
+                                  if errors.get('MaTheLoai')
+                                  else '' }}"
+
+                               value="{{ category.MaTheLoai or '' }}"
+
+                               maxlength="10"
+
+                               placeholder="Ví dụ: TL006"
+
+                               required
+
+                               {% if is_edit %}
+                                   readonly
+                               {% endif %}>
+
+                        {% if errors.get('MaTheLoai') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors.MaTheLoai }}
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="form-text">
+
+                            {% if is_edit %}
+
+                                Không thể thay đổi mã thể loại.
+
+                            {% else %}
+
+                                Tối đa 10 ký tự chữ cái và chữ số.
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Tên thể loại -->
+
+                    <div class="col-12 col-md-8">
+
+                        <label for="TenTheLoai"
+                               class="form-label">
+
+                            Tên thể loại
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input type="text"
+
+                               id="TenTheLoai"
+                               name="TenTheLoai"
+
+                               class="form-control
+                               {{ 'is-invalid'
+                                  if errors.get('TenTheLoai')
+                                  else '' }}"
+
+                               value="{{ category.TenTheLoai or '' }}"
+
+                               maxlength="100"
+
+                               placeholder="Ví dụ: Khoa học"
+
+                               required>
+
+                        {% if errors.get('TenTheLoai') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors.TenTheLoai }}
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="form-text">
+
+                            Tên thể loại không được trùng lặp.
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Mô tả -->
+
+                    <div class="col-12">
+
+                        <label for="MoTa"
+                               class="form-label">
+
+                            Mô tả
+
+                        </label>
+
+                        <textarea id="MoTa"
+
+                                  name="MoTa"
+
+                                  class="form-control
+                                  {{ 'is-invalid'
+                                     if errors.get('MoTa')
+                                     else '' }}"
+
+                                  rows="5"
+
+                                  maxlength="5000"
+
+                                  placeholder="Nhập mô tả về thể loại sách...">{{ category.MoTa or '' }}</textarea>
+
+                        {% if errors.get('MoTa') %}
+
+                            <div class="invalid-feedback">
+
+                                {{ errors.MoTa }}
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="form-text">
+
+                            Tối đa 5000 ký tự.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <hr class="my-4">
+
+
+                <!-- Nút thao tác -->
+
+                <div class="d-flex
+                            justify-content-end
+                            flex-wrap
+                            gap-2">
+
+                    <a href="{{ url_for('theloai.index') }}"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-x-lg me-1"></i>
+                        Hủy bỏ
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-floppy me-1"></i>
+
+                        {{ 'Lưu thay đổi'
+                           if is_edit
+                           else 'Lưu thể loại' }}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

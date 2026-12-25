@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết đầu sách{% endblock %}
+
+{% block page_title %}Chi tiết đầu sách{% endblock %}
+
+{% block breadcrumb %}
+
+<li class="breadcrumb-item">
+
+    <a href="{{ url_for('sach.index') }}">
+        Đầu sách
+    </a>
+
+</li>
+
+<li class="breadcrumb-item active">
+    {{ book.MaSach }}
+</li>
+
+{% endblock %}
+
+
+{% block page_actions %}
+
+<div class="d-flex gap-2">
+
+    <a href="{{ url_for('sach.index') }}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left me-1"></i>
+        Quay lại
+
+    </a>
+
+    <a href="{{ url_for(
+        'sach.edit',
+        ma_sach=book.MaSach
+    ) }}"
+       class="btn btn-warning">
+
+        <i class="bi bi-pencil-square me-1"></i>
+        Chỉnh sửa
+
+    </a>
+
+</div>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- 1. THÔNG TIN ĐẦU SÁCH -->
+
+<div class="card mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div class="book-detail-icon">
+                <i class="bi bi-book"></i>
+            </div>
+
+            <div>
+
+                <h3 class="mb-1">
+                    {{ book.TenSach }}
+                </h3>
+
+                <div class="text-muted">
+
+                    {{ book.MaSach }}
+                    · {{ book.TenTheLoai }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="row g-4">
+
+            {% set fields = [
+
+                ('Mã sách', book.MaSach),
+
+                ('Tên sách', book.TenSach),
+
+                ('ISBN', book.ISBN),
+
+                ('Năm xuất bản', book.NamXuatBan),
+
+                ('Nhà xuất bản', book.NhaXuatBan),
+
+                ('Lần tái bản', book.LanTaiBan),
+
+                ('Thể loại', book.TenTheLoai)
+
+            ] %}
+
+            {% for label, value in fields %}
+
+            <div class="col-md-6">
+
+                <div class="text-muted small mb-1">
+                    {{ label }}
+                </div>
+
+                <div class="fw-medium">
+
+                    {{ value if value is not none and value != '' else 'Chưa cập nhật' }}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <div class="col-md-6">
+
+                <div class="text-muted small mb-1">
+                    Tác giả
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    {% for author in authors %}
+
+                        <span class="badge text-bg-light border">
+
+                            {{ author.TenTacGia }}
+
+                        </span>
+
+                    {% else %}
+
+                        Chưa có tác giả
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="col-12">
+
+                <div class="text-muted small mb-1">
+                    Mô tả
+                </div>
+
+                <div class="book-description">
+
+                    {{ book.MoTa or 'Chưa có mô tả.' }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- 2. THỐNG KÊ BẢN SAO -->
+
+<div class="row g-3 mb-4">
+
+    {% set available = copies
+        |selectattr('TrangThai', 'equalto', 'CoSan')
+        |list|length %}
+
+    {% set borrowed = copies
+        |selectattr('TrangThai', 'equalto', 'DangMuon')
+        |list|length %}
+
+    {% set unavailable = copies|length
+        - available - borrowed %}
+
+    {% set copy_stats = [
+
+        ('Tổng bản sao', copies|length, 'primary'),
+
+        ('Có sẵn', available, 'success'),
+
+        ('Đang mượn', borrowed, 'warning'),
+
+        ('Không khả dụng', unavailable, 'danger')
+
+    ] %}
+
+    {% for label, value, color in copy_stats %}
+
+    <div class="col-6 col-xl-3">
+
+        <div class="card h-100">
+
+            <div class="card-body">
+
+                <div class="text-muted small">
+                    {{ label }}
+                </div>
+
+                <div class="fs-2 fw-bold text-{{ color }}">
+                    {{ value }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- 3. DANH SÁCH CUỐN SÁCH -->
+
+<div class="card">
+
+    <div class="card-header
+                d-flex
+                justify-content-between
+                align-items-center">
+
+        <h5 class="mb-0">
+            Danh sách cuốn sách vật lý
+        </h5>
+
+        <a href="{{ url_for(
+            'cuonsach.add',
+            book=book.MaSach
+        ) }}"
+           class="btn btn-sm btn-primary">
+
+            <i class="bi bi-plus-lg me-1"></i>
+
+            Thêm bản sao
+
+        </a>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Mã cuốn sách</th>
+                        <th>Ngày nhập</th>
+                        <th>Tình trạng vật lý</th>
+                        <th>Trạng thái</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for copy in copies %}
+
+                    <tr>
+
+                        <td class="fw-semibold">
+                            {{ copy.MaCuonSach }}
+                        </td>
+
+                        <td>
+                            {{ copy.NgayNhap.strftime('%d/%m/%Y') }}
+                        </td>
+
+                        <td>
+
+                            {% if copy.TinhTrangVatLy == 'Tot' %}
+
+                                Tốt
+
+                            {% elif copy.TinhTrangVatLy == 'HuHong' %}
+
+                                Hư hỏng
+
+                            {% else %}
+
+                                Mất
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if copy.TrangThai == 'CoSan' %}
+
+                                <span class="badge text-bg-success">
+                                    Có sẵn
+                                </span>
+
+                            {% elif copy.TrangThai == 'DangMuon' %}
+
+                                <span class="badge text-bg-warning">
+                                    Đang mượn
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge text-bg-danger">
+                                    Không khả dụng
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="4"
+                            class="text-center text-muted py-5">
+
+                            Đầu sách này chưa có bản sao vật lý.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

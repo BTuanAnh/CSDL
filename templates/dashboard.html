@@ -1,0 +1,433 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Tổng quan
+{% endblock %}
+
+{% block page_title %}
+    Tổng quan thư viện
+{% endblock %}
+
+{% block breadcrumb %}
+
+    <li class="breadcrumb-item active"
+        aria-current="page">
+
+        Tổng quan
+
+    </li>
+
+{% endblock %}
+
+
+{% block page_actions %}
+
+    <a href="{{ url_for('dashboard.index') }}"
+       class="btn btn-outline-primary">
+
+        <i class="bi bi-arrow-clockwise me-1"></i>
+        Làm mới dữ liệu
+
+    </a>
+
+{% endblock %}
+
+
+{% block content %}
+
+{% if error_message %}
+
+    <div class="alert alert-danger">
+
+        <i class="bi bi-exclamation-circle me-2"></i>
+
+        {{ error_message }}
+
+    </div>
+
+{% else %}
+
+    <!-- ==================================
+         1. CÁC THẺ THỐNG KÊ
+    =================================== -->
+
+    {% set stat_cards = [
+
+        (
+            'Tổng đầu sách',
+            stats.TongDauSach,
+            'bi-book',
+            'primary'
+        ),
+
+        (
+            'Tổng cuốn sách',
+            stats.TongCuonSach,
+            'bi-bookshelf',
+            'teal'
+        ),
+
+        (
+            'Tổng độc giả',
+            stats.TongDocGia,
+            'bi-people',
+            'purple'
+        ),
+
+        (
+            'Đang được mượn',
+            stats.DangMuon,
+            'bi-clipboard-check',
+            'warning'
+        ),
+
+        (
+            'Sách có sẵn',
+            stats.CoSan,
+            'bi-check-circle',
+            'success'
+        ),
+
+        (
+            'Sách quá hạn',
+            stats.QuaHan,
+            'bi-clock-history',
+            'danger'
+        )
+
+    ] %}
+
+    <div class="row g-3 mb-4">
+
+        {% for label, value, icon, color in stat_cards %}
+
+            <div class="col-12 col-sm-6 col-xl-4">
+
+                <div class="card stat-card h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex
+                                    align-items-center
+                                    justify-content-between">
+
+                            <div>
+
+                                <div class="stat-label">
+                                    {{ label }}
+                                </div>
+
+                                <div class="stat-value
+                                            stat-text-{{ color }}">
+
+                                    {{ value }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="stat-icon
+                                        stat-icon-{{ color }}">
+
+                                <i class="bi {{ icon }}"></i>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- ==================================
+         2. BIỂU ĐỒ TÌNH TRẠNG VÀ TOP SÁCH
+    =================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- Biểu đồ tình trạng cuốn sách -->
+
+        <div class="col-12 col-xl-5">
+
+            <div class="card h-100">
+
+                <div class="card-header">
+
+                    <h5>
+                        <i class="bi bi-pie-chart me-2"></i>
+                        Tình trạng cuốn sách
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if stats.TongCuonSach > 0 %}
+
+                        <div class="chart-container">
+
+                            <canvas id="bookStatusChart"
+                                    role="img"
+                                    aria-label="Biểu đồ tình trạng cuốn sách">
+                            </canvas>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="chart-empty">
+
+                            <i class="bi bi-inbox fs-1"></i>
+
+                            <p>Chưa có dữ liệu cuốn sách.</p>
+
+                        </div>
+
+                    {% endif %}
+
+                    <div class="small text-muted mt-3">
+
+                        Sách quá hạn được tính trong
+                        nhóm sách đang mượn.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Biểu đồ Top 5 đầu sách -->
+
+        <div class="col-12 col-xl-7">
+
+            <div class="card h-100">
+
+                <div class="card-header">
+
+                    <h5>
+                        <i class="bi bi-bar-chart me-2"></i>
+                        Top 5 đầu sách được mượn nhiều nhất
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if chart_data["topBooks"]["values"] | length > 0 %}
+
+                        <div class="chart-container">
+
+                            <canvas id="topBooksChart"
+                                    role="img"
+                                    aria-label="Biểu đồ đầu sách được mượn nhiều nhất">
+                            </canvas>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="chart-empty">
+
+                            <i class="bi bi-inbox fs-1"></i>
+
+                            <p>Chưa có lịch sử mượn sách.</p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================
+         3. BIỂU ĐỒ LƯỢT MƯỢN THEO THÁNG
+    =================================== -->
+
+    <div class="card mb-4">
+
+        <div class="card-header">
+
+            <h5>
+                <i class="bi bi-graph-up me-2"></i>
+                Lượt mượn trong 6 tháng gần nhất
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="chart-container chart-container-wide">
+
+                <canvas id="monthlyLoansChart"
+                        role="img"
+                        aria-label="Biểu đồ lượt mượn trong 6 tháng">
+                </canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================
+         4. PHIẾU MƯỢN GẦN ĐÂY
+    =================================== -->
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h5>
+                <i class="bi bi-clock-history me-2"></i>
+                Phiếu mượn gần đây
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>Mã phiếu</th>
+                            <th>Độc giả</th>
+                            <th>Nhân viên</th>
+                            <th>Ngày mượn</th>
+                            <th>Hạn trả</th>
+                            <th>Số cuốn</th>
+                            <th>Chưa trả</th>
+                            <th>Trạng thái</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for loan in recent_loans %}
+
+                            <tr>
+
+                                <td class="fw-semibold">
+                                    {{ loan.MaPhieu }}
+                                </td>
+
+                                <td>{{ loan.TenDocGia }}</td>
+
+                                <td>{{ loan.TenNhanVien }}</td>
+
+                                <td>
+                                    {{ loan.NgayMuon.strftime('%d/%m/%Y') }}
+                                </td>
+
+                                <td>
+                                    {{ loan.HanTra.strftime('%d/%m/%Y') }}
+                                </td>
+
+                                <td>{{ loan.SoCuonSach }}</td>
+
+                                <td>{{ loan.SoChuaTra }}</td>
+
+                                <td>
+
+                                    {% if loan.TrangThai == 'DaTra' %}
+
+                                        <span class="badge text-bg-success">
+                                            Đã trả
+                                        </span>
+
+                                    {% elif loan.TrangThai == 'QuaHan' %}
+
+                                        <span class="badge text-bg-danger">
+                                            Quá hạn
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge text-bg-warning">
+                                            Đang mượn
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="8"
+                                    class="text-center
+                                           text-muted py-5">
+
+                                    Chưa có dữ liệu phiếu mượn.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+    {% if not error_message %}
+
+        <!-- Dữ liệu từ Flask -->
+        <script type="application/json"
+                id="dashboardData">
+
+            {{ chart_data | tojson }}
+
+        </script>
+
+        <!-- Thư viện Chart.js -->
+        <script
+            src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js">
+        </script>
+
+        <!-- JavaScript riêng của Dashboard -->
+        <script
+            src="{{ url_for('static', filename='js/dashboard.js') }}">
+        </script>
+
+    {% endif %}
+
+{% endblock %}

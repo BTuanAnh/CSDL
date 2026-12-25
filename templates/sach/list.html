@@ -1,0 +1,480 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quản lý đầu sách{% endblock %}
+
+{% block page_title %}Quản lý đầu sách{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">
+    Đầu sách
+</li>
+{% endblock %}
+
+{% block page_actions %}
+
+<a href="{{ url_for('sach.add') }}"
+   class="btn btn-primary">
+
+    <i class="bi bi-plus-lg me-1"></i>
+    Thêm đầu sách
+
+</a>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- 1. TÌM KIẾM VÀ LỌC -->
+
+<div class="card mb-4">
+
+    <div class="card-body">
+
+        <form method="GET"
+              action="{{ url_for('sach.index') }}"
+              class="row g-3 align-items-end">
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Tìm kiếm
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="text"
+                           name="q"
+                           class="form-control"
+                           value="{{ keyword }}"
+                           placeholder="Mã sách, tên sách, ISBN, tác giả...">
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <label class="form-label">
+                    Thể loại
+                </label>
+
+                <select name="category"
+                        class="form-select">
+
+                    <option value="">
+                        Tất cả thể loại
+                    </option>
+
+                    {% for item in categories %}
+
+                    <option value="{{ item.MaTheLoai }}"
+                        {% if category == item.MaTheLoai %}
+                            selected
+                        {% endif %}>
+
+                        {{ item.TenTheLoai }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Tìm kiếm
+
+                    </button>
+
+                    <a href="{{ url_for('sach.index') }}"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-arrow-counterclockwise"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- 2. DANH SÁCH ĐẦU SÁCH -->
+
+<div class="card">
+
+    <div class="card-header
+                d-flex
+                justify-content-between
+                align-items-center">
+
+        <h5 class="mb-0">
+            Danh sách đầu sách
+        </h5>
+
+        <span class="text-muted small">
+            Tổng: {{ total }} đầu sách
+        </span>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã sách</th>
+                        <th>Tên sách</th>
+                        <th>Tác giả</th>
+                        <th>Thể loại</th>
+                        <th>ISBN</th>
+                        <th>Số cuốn</th>
+                        <th>Thao tác</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for book in books %}
+
+                    <tr>
+
+                        <td>
+                            {{ offset + loop.index }}
+                        </td>
+
+                        <td class="text-primary fw-semibold">
+                            {{ book.MaSach }}
+                        </td>
+
+                        <td class="book-name">
+
+                            <a href="{{ url_for(
+                                'sach.detail',
+                                ma_sach=book.MaSach
+                            ) }}"
+                               class="text-decoration-none fw-semibold">
+
+                                {{ book.TenSach }}
+
+                            </a>
+
+                        </td>
+
+                        <td>
+                            {{ book.DanhSachTacGia or 'Chưa có' }}
+                        </td>
+
+                        <td>
+                            {{ book.TenTheLoai }}
+                        </td>
+
+                        <td>
+                            {{ book.ISBN or '—' }}
+                        </td>
+
+                        <td>
+                            {{ book.SoCuonSach }}
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex gap-1">
+
+                                <!-- Xem chi tiết -->
+
+                                <a href="{{ url_for(
+                                    'sach.detail',
+                                    ma_sach=book.MaSach
+                                ) }}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Xem chi tiết"
+                                   aria-label="Xem chi tiết">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <!-- Chỉnh sửa -->
+
+                                <a href="{{ url_for(
+                                    'sach.edit',
+                                    ma_sach=book.MaSach
+                                ) }}"
+                                   class="btn btn-sm btn-outline-warning"
+                                   title="Chỉnh sửa"
+                                   aria-label="Chỉnh sửa">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+                                <!-- Xóa -->
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal{{ loop.index }}"
+                                        title="Xóa"
+                                        aria-label="Xóa">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center text-muted py-5">
+
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+
+                            Không tìm thấy đầu sách phù hợp.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- 3. PHÂN TRANG -->
+
+        <div class="d-flex
+                    flex-wrap
+                    justify-content-between
+                    align-items-center
+                    gap-3">
+
+            <div class="small text-muted">
+
+                {% if total > 0 %}
+
+                    Hiển thị {{ offset + 1 }}
+                    - {{ offset + books|length }}
+                    trên {{ total }} đầu sách
+
+                {% else %}
+
+                    Không có dữ liệu
+
+                {% endif %}
+
+            </div>
+
+            {% if total_pages > 1 %}
+
+            <nav aria-label="Phân trang đầu sách">
+
+                <ul class="pagination pagination-sm mb-0">
+
+                    <li class="page-item
+                        {{ 'disabled' if page == 1 else '' }}">
+
+                        <a class="page-link"
+                           href="{{ url_for(
+                               'sach.index',
+                               page=page-1,
+                               q=keyword,
+                               category=category
+                           ) }}">
+
+                            Trước
+
+                        </a>
+
+                    </li>
+
+                    {% for p in range(
+                        [1, page-2]|max,
+                        [total_pages, page+2]|min + 1
+                    ) %}
+
+                    <li class="page-item
+                        {{ 'active' if p == page else '' }}">
+
+                        <a class="page-link"
+                           href="{{ url_for(
+                               'sach.index',
+                               page=p,
+                               q=keyword,
+                               category=category
+                           ) }}">
+
+                            {{ p }}
+
+                        </a>
+
+                    </li>
+
+                    {% endfor %}
+
+                    <li class="page-item
+                        {{ 'disabled' if page == total_pages else '' }}">
+
+                        <a class="page-link"
+                           href="{{ url_for(
+                               'sach.index',
+                               page=page+1,
+                               q=keyword,
+                               category=category
+                           ) }}">
+
+                            Sau
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </nav>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- 4. MODAL XÁC NHẬN XÓA -->
+
+{% for book in books %}
+
+<div class="modal fade"
+     id="deleteModal{{ loop.index }}"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Xác nhận xóa đầu sách
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Đóng">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <p>
+                    Bạn có chắc chắn muốn xóa đầu sách:
+                </p>
+
+                <p class="fw-bold">
+                    {{ book.TenSach }}
+                    ({{ book.MaSach }})
+                </p>
+
+                {% if book.SoCuonSach > 0 %}
+
+                    <div class="alert alert-warning mb-0">
+
+                        Đầu sách còn {{ book.SoCuonSach }}
+                        cuốn sách vật lý nên không thể xóa.
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-danger mb-0">
+                        Thao tác này không thể hoàn tác.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+
+                    Hủy
+
+                </button>
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'sach.delete',
+                          ma_sach=book.MaSach
+                      ) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="btn btn-danger"
+                            {% if book.SoCuonSach > 0 %}
+                                disabled
+                            {% endif %}>
+
+                        <i class="bi bi-trash me-1"></i>
+                        Xác nhận xóa
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+{% endblock %}

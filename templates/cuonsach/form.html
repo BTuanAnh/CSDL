@@ -1,0 +1,386 @@
+
+{% extends "base.html" %}
+
+{% set is_edit = mode == 'edit' %}
+
+{% block title %}
+
+    {{ 'Chỉnh sửa cuốn sách' if is_edit else 'Thêm cuốn sách' }}
+
+{% endblock %}
+
+
+{% block page_title %}
+
+    {{ 'Chỉnh sửa cuốn sách' if is_edit else 'Thêm cuốn sách' }}
+
+{% endblock %}
+
+
+{% block breadcrumb %}
+
+<li class="breadcrumb-item">
+
+    <a href="{{ url_for('cuonsach.index') }}">
+        Cuốn sách
+    </a>
+
+</li>
+
+<li class="breadcrumb-item active">
+
+    {{ 'Chỉnh sửa' if is_edit else 'Thêm mới' }}
+
+</li>
+
+{% endblock %}
+
+
+{% block page_actions %}
+
+<a href="{{ url_for('cuonsach.index') }}"
+   class="btn btn-outline-secondary">
+
+    <i class="bi bi-arrow-left me-1"></i>
+    Quay lại
+
+</a>
+
+{% endblock %}
+
+
+{% block content %}
+
+{% macro field_error(name) %}
+
+    {% if errors.get(name) %}
+
+        <div class="invalid-feedback d-block">
+
+            {{ errors[name] }}
+
+        </div>
+
+    {% endif %}
+
+{% endmacro %}
+
+
+<div class="row g-4">
+
+    <!-- CỘT BIỂU MẪU -->
+
+    <div class="col-lg-8">
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <h5 class="mb-0">
+                    Thông tin cuốn sách
+                </h5>
+
+            </div>
+
+            <div class="card-body">
+
+                {% if errors %}
+
+                    <div class="alert alert-danger">
+
+                        Vui lòng kiểm tra lại thông tin.
+
+                    </div>
+
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'cuonsach.edit',
+                          ma_cuon_sach=copy.MaCuonSach
+                      ) if is_edit else url_for('cuonsach.add') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+
+                        <!-- MÃ CUỐN SÁCH -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="MaCuonSach">
+
+                                Mã cuốn sách
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input type="text"
+                                   id="MaCuonSach"
+                                   name="MaCuonSach"
+                                   maxlength="10"
+                                   class="form-control
+                                   {{ 'is-invalid' if errors.get('MaCuonSach') else '' }}"
+                                   value="{{ copy.MaCuonSach }}"
+                                   placeholder="CS016"
+                                   {% if is_edit %}readonly{% endif %}
+                                   required>
+
+                            {{ field_error('MaCuonSach') }}
+
+                        </div>
+
+
+                        <!-- NGÀY NHẬP -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label"
+                                   for="NgayNhap">
+
+                                Ngày nhập
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input type="date"
+                                   id="NgayNhap"
+                                   name="NgayNhap"
+                                   min="1000-01-01"
+                                   max="{{ loan_info.FirstBorrowDate or today }}"
+                                   class="form-control
+                                   {{ 'is-invalid' if errors.get('NgayNhap') else '' }}"
+                                   value="{{ copy.NgayNhap }}"
+                                   required>
+
+                            {{ field_error('NgayNhap') }}
+
+                        </div>
+
+
+                        <!-- ĐẦU SÁCH -->
+
+                        <div class="col-12">
+
+                            <label class="form-label"
+                                   for="MaSach">
+
+                                Đầu sách
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select id="MaSach"
+                                    name="MaSach"
+                                    class="form-select
+                                    {{ 'is-invalid' if errors.get('MaSach') else '' }}"
+                                    required>
+
+                                <option value="">
+                                    -- Chọn đầu sách --
+                                </option>
+
+                                {% for book in books %}
+
+                                <option value="{{ book.MaSach }}"
+                                    {% if copy.MaSach == book.MaSach %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ book.MaSach }}
+                                    — {{ book.TenSach }}
+
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            {% if is_edit and loan_info.Total > 0 %}
+
+                                <div class="form-text text-warning">
+
+                                    Cuốn sách đã có lịch sử mượn,
+                                    không được chuyển sang đầu sách khác.
+
+                                </div>
+
+                            {% endif %}
+
+                            {{ field_error('MaSach') }}
+
+                        </div>
+
+
+                        <!-- TÌNH TRẠNG VẬT LÝ -->
+
+                        <div class="col-12">
+
+                            <label class="form-label">
+
+                                Tình trạng vật lý
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            {% for key, label in conditions.items() %}
+
+                            <div class="form-check mb-2">
+
+                                <input type="radio"
+                                       id="condition{{ loop.index }}"
+                                       name="TinhTrangVatLy"
+                                       value="{{ key }}"
+                                       class="form-check-input"
+                                       {% if copy.TinhTrangVatLy == key %}
+                                           checked
+                                       {% endif %}
+                                       required>
+
+                                <label class="form-check-label"
+                                       for="condition{{ loop.index }}">
+
+                                    {{ label }}
+
+                                </label>
+
+                            </div>
+
+                            {% endfor %}
+
+                            {% if is_edit and loan_info.ActiveLoans > 0 %}
+
+                                <div class="form-text text-warning">
+
+                                    Cuốn sách đang được mượn.
+                                    Không được thay đổi tình trạng
+                                    vật lý tại đây.
+
+                                </div>
+
+                            {% endif %}
+
+                            {{ field_error('TinhTrangVatLy') }}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- NÚT THAO TÁC -->
+
+                    <div class="d-flex
+                                justify-content-end
+                                gap-2 mt-4">
+
+                        <a href="{{ url_for('cuonsach.index') }}"
+                           class="btn btn-outline-secondary">
+
+                            Hủy
+
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-floppy me-1"></i>
+
+                            {{ 'Lưu thay đổi' if is_edit else 'Thêm cuốn sách' }}
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CỘT HƯỚNG DẪN -->
+
+    <div class="col-lg-4">
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <h5 class="mb-0">
+                    Lưu ý
+                </h5>
+
+            </div>
+
+            <div class="card-body">
+
+                <p>
+                    Mỗi cuốn sách đại diện cho
+                    một bản sao vật lý trong thư viện.
+                </p>
+
+                <ul class="small text-muted ps-3">
+
+                    <li class="mb-2">
+                        Mã cuốn sách không được trùng.
+                    </li>
+
+                    <li class="mb-2">
+                        Đầu sách phải tồn tại.
+                    </li>
+
+                    <li class="mb-2">
+                        Ngày nhập không được nằm trong tương lai.
+                    </li>
+
+                    <li class="mb-2">
+                        Trạng thái mượn được hệ thống
+                        tự động xác định.
+                    </li>
+
+                </ul>
+
+                {% if is_edit %}
+
+                    <hr>
+
+                    <div class="mb-3">
+
+                        <small class="text-muted">
+                            Tổng lượt mượn
+                        </small>
+
+                        <div class="fs-4 fw-bold">
+                            {{ loan_info.Total }}
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted">
+                            Lượt mượn chưa trả
+                        </small>
+
+                        <div class="fs-4 fw-bold text-warning">
+                            {{ loan_info.ActiveLoans }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
