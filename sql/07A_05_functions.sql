@@ -696,3 +696,1091 @@ SELECT 'CHITIETMUON', COUNT(*) FROM CHITIETMUON
 
 UNION ALL
 SELECT 'TAIKHOAN', COUNT(*) FROM TAIKHOAN;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#FUCNTION BỔ SUNG
+USE QuanLyThuVienMini_Test;
+
+-- ==================================================
+-- 7A.9A.2 - XAY DUNG 5 FUNCTION BO SUNG
+-- Function 01: FN_TrangThaiCuonSach
+-- ==================================================
+
+DROP FUNCTION IF EXISTS FN_TrangThaiCuonSach;
+
+DELIMITER $$
+
+CREATE FUNCTION FN_TrangThaiCuonSach(
+    p_MaCuonSach VARCHAR(10)
+)
+RETURNS VARCHAR(20)
+NOT DETERMINISTIC
+READS SQL DATA
+SQL SECURITY INVOKER
+BEGIN
+    DECLARE v_MaCuonSach VARCHAR(10);
+    DECLARE v_TinhTrangVatLy VARCHAR(10);
+
+    -- 1. Chuan hoa ma cuon sach
+    SET v_MaCuonSach =
+        UPPER(TRIM(COALESCE(p_MaCuonSach, '')));
+
+    -- 2. Kiem tra dau vao
+    IF v_MaCuonSach = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- 3. Lay tinh trang vat ly
+    SELECT MAX(cs.TinhTrangVatLy)
+    INTO v_TinhTrangVatLy
+    FROM CUONSACH cs
+    WHERE cs.MaCuonSach = v_MaCuonSach;
+
+    -- 4. Kiem tra cuon sach ton tai
+    IF v_TinhTrangVatLy IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    -- 5. Kiem tra sach dang muon
+    IF EXISTS (
+        SELECT 1
+        FROM CHITIETMUON ct
+        WHERE ct.MaCuonSach = v_MaCuonSach
+          AND ct.NgayTra IS NULL
+    ) THEN
+        RETURN 'DangMuon';
+    END IF;
+
+    -- 6. Xac dinh trang thai con lai
+    RETURN CASE v_TinhTrangVatLy
+        WHEN 'Tot' THEN 'CoSan'
+        WHEN 'HuHong' THEN 'HuHong'
+        WHEN 'Mat' THEN 'Mat'
+        ELSE NULL
+    END;
+END$$
+
+DELIMITER ;
+
+
+
+SELECT
+    MaCuonSach,
+    MaSach,
+    TinhTrangVatLy,
+    FN_TrangThaiCuonSach(MaCuonSach) AS TrangThai
+FROM CUONSACH
+ORDER BY MaCuonSach;
+
+
+
+
+-- ==================================================
+-- Function 02: FN_TrangThaiPhieuMuon
+-- ==================================================
+
+DROP FUNCTION IF EXISTS FN_TrangThaiPhieuMuon;
+
+DELIMITER $$
+
+CREATE FUNCTION FN_TrangThaiPhieuMuon(
+    p_MaPhieu VARCHAR(10)
+)
+RETURNS VARCHAR(20)
+NOT DETERMINISTIC
+READS SQL DATA
+SQL SECURITY INVOKER
+BEGIN
+    DECLARE v_MaPhieu VARCHAR(10);
+    DECLARE v_HanTra DATE;
+    DECLARE v_TongSoCuon INT DEFAULT 0;
+    DECLARE v_SoCuonDaTra INT DEFAULT 0;
+
+    -- 1. Chuan hoa dau vao
+    SET v_MaPhieu =
+        UPPER(TRIM(COALESCE(p_MaPhieu, '')));
+
+    IF v_MaPhieu = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- 2. Lay thong tin phieu muon
+    SELECT
+        MAX(pm.HanTra),
+        COUNT(ct.MaChiTiet),
+        COUNT(ct.NgayTra)
+    INTO
+        v_HanTra,
+        v_TongSoCuon,
+        v_SoCuonDaTra
+    FROM PHIEUMUON pm
+    LEFT JOIN CHITIETMUON ct
+        ON pm.MaPhieu = ct.MaPhieu
+    WHERE pm.MaPhieu = v_MaPhieu;
+
+    -- 3. Kiem tra phieu ton tai
+    IF v_HanTra IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    -- 4. Xac dinh trang thai theo thu tu uu tien
+    IF v_TongSoCuon = 0 THEN
+        RETURN 'ChuaCoChiTiet';
+
+    ELSEIF v_SoCuonDaTra = v_TongSoCuon THEN
+        RETURN 'DaTra';
+
+    ELSEIF v_HanTra < CURDATE() THEN
+        RETURN 'QuaHan';
+
+    ELSEIF v_SoCuonDaTra > 0 THEN
+        RETURN 'TraMotPhan';
+
+    ELSE
+        RETURN 'DangMuon';
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+SELECT
+    pm.MaPhieu,
+    pm.NgayMuon,
+    pm.HanTra,
+    FN_TrangThaiPhieuMuon(pm.MaPhieu)
+        AS TrangThaiPhieu
+FROM PHIEUMUON pm
+ORDER BY pm.MaPhieu;
+
+
+
+-- ==================================================
+-- Function 03: FN_SoSachDangMuon
+-- ==================================================
+
+DROP FUNCTION IF EXISTS FN_SoSachDangMuon;
+
+DELIMITER $$
+
+CREATE FUNCTION FN_SoSachDangMuon(
+    p_MaDocGia VARCHAR(10)
+)
+RETURNS INT
+NOT DETERMINISTIC
+READS SQL DATA
+SQL SECURITY INVOKER
+BEGIN
+    DECLARE v_MaDocGia VARCHAR(10);
+    DECLARE v_SoSachDangMuon INT DEFAULT 0;
+
+    -- 1. Chuan hoa ma doc gia
+    SET v_MaDocGia =
+        UPPER(TRIM(COALESCE(p_MaDocGia, '')));
+
+    IF v_MaDocGia = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- 2. Kiem tra doc gia ton tai
+    IF NOT EXISTS (
+        SELECT 1
+        FROM DOCGIA dg
+        WHERE dg.MaDocGia = v_MaDocGia
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    -- 3. Dem so cuon sach chua tra
+    SELECT COUNT(*)
+    INTO v_SoSachDangMuon
+    FROM PHIEUMUON pm
+    INNER JOIN CHITIETMUON ct
+        ON pm.MaPhieu = ct.MaPhieu
+    WHERE pm.MaDocGia = v_MaDocGia
+      AND ct.NgayTra IS NULL;
+
+    RETURN v_SoSachDangMuon;
+END$$
+
+DELIMITER ;
+
+SELECT
+    MaDocGia,
+    HoTen,
+    FN_SoSachDangMuon(MaDocGia)
+        AS SoSachDangMuon
+FROM DOCGIA
+ORDER BY MaDocGia;
+
+
+
+-- ==================================================
+-- Function 04: FN_SoSachQuaHan
+-- ==================================================
+
+DROP FUNCTION IF EXISTS FN_SoSachQuaHan;
+
+DELIMITER $$
+
+CREATE FUNCTION FN_SoSachQuaHan(
+    p_MaDocGia VARCHAR(10)
+)
+RETURNS INT
+NOT DETERMINISTIC
+READS SQL DATA
+SQL SECURITY INVOKER
+BEGIN
+    DECLARE v_MaDocGia VARCHAR(10);
+    DECLARE v_SoSachQuaHan INT DEFAULT 0;
+
+    -- 1. Chuan hoa dau vao
+    SET v_MaDocGia =
+        UPPER(TRIM(COALESCE(p_MaDocGia, '')));
+
+    IF v_MaDocGia = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- 2. Kiem tra doc gia ton tai
+    IF NOT EXISTS (
+        SELECT 1
+        FROM DOCGIA dg
+        WHERE dg.MaDocGia = v_MaDocGia
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    -- 3. Dem so cuon sach dang qua han
+    SELECT COUNT(*)
+    INTO v_SoSachQuaHan
+    FROM PHIEUMUON pm
+    INNER JOIN CHITIETMUON ct
+        ON pm.MaPhieu = ct.MaPhieu
+    WHERE pm.MaDocGia = v_MaDocGia
+      AND ct.NgayTra IS NULL
+      AND pm.HanTra < CURDATE();
+
+    RETURN v_SoSachQuaHan;
+END$$
+
+DELIMITER ;
+
+
+SELECT
+    MaDocGia,
+    HoTen,
+    FN_SoSachDangMuon(MaDocGia)
+        AS SoSachDangMuon,
+    FN_SoSachQuaHan(MaDocGia)
+        AS SoSachQuaHan
+FROM DOCGIA
+ORDER BY MaDocGia;
+
+
+
+-- ==================================================
+-- Function 05: FN_SoCuonSachCoSan
+-- ==================================================
+
+DROP FUNCTION IF EXISTS FN_SoCuonSachCoSan;
+
+DELIMITER $$
+
+CREATE FUNCTION FN_SoCuonSachCoSan(
+    p_MaSach VARCHAR(10)
+)
+RETURNS INT
+NOT DETERMINISTIC
+READS SQL DATA
+SQL SECURITY INVOKER
+BEGIN
+    DECLARE v_MaSach VARCHAR(10);
+    DECLARE v_SoCuonCoSan INT DEFAULT 0;
+
+    -- 1. Chuan hoa ma dau sach
+    SET v_MaSach =
+        UPPER(TRIM(COALESCE(p_MaSach, '')));
+
+    IF v_MaSach = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- 2. Kiem tra dau sach ton tai
+    IF NOT EXISTS (
+        SELECT 1
+        FROM SACH s
+        WHERE s.MaSach = v_MaSach
+    ) THEN
+        RETURN NULL;
+    END IF;
+
+    -- 3. Dem so cuon co san tu View
+    SELECT COUNT(*)
+    INTO v_SoCuonCoSan
+    FROM VW_SachCoSan vw
+    WHERE vw.MaSach = v_MaSach;
+
+    RETURN v_SoCuonCoSan;
+END$$
+
+DELIMITER ;
+
+
+
+SELECT
+    s.MaSach,
+    s.TenSach,
+    (
+        SELECT COUNT(*)
+        FROM CUONSACH cs
+        WHERE cs.MaSach = s.MaSach
+    ) AS TongSoCuon,
+    FN_SoCuonSachCoSan(s.MaSach)
+        AS SoCuonCoSan
+FROM SACH s
+ORDER BY s.MaSach;
+
+
+
+
+
+
+#Nhóm A – Kiểm thử FN_TrangThaiCuonSach
+-- TC_FNX_01: Sach dang muon
+SELECT 'TC_FNX_01' AS TestCase,
+    IF(
+        FN_TrangThaiCuonSach('CS001')
+            = 'DangMuon',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_02: Sach co san
+SELECT 'TC_FNX_02' AS TestCase,
+    IF(
+        FN_TrangThaiCuonSach('CS002')
+            = 'CoSan',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_03: Sach hu hong
+SELECT 'TC_FNX_03' AS TestCase,
+    IF(
+        FN_TrangThaiCuonSach('CS003')
+            = 'HuHong',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_04: Sach bi mat
+SELECT 'TC_FNX_04' AS TestCase,
+    IF(
+        FN_TrangThaiCuonSach('CS013')
+            = 'Mat',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_05: Ma khong ton tai
+SELECT 'TC_FNX_05' AS TestCase,
+    IF(
+        FN_TrangThaiCuonSach('ZZ_NO_CS')
+            IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_06: Dau vao NULL
+SELECT 'TC_FNX_06' AS TestCase,
+    IF(
+        FN_TrangThaiCuonSach(NULL)
+            IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_07: Chuoi rong
+SELECT 'TC_FNX_07' AS TestCase,
+    IF(
+        FN_TrangThaiCuonSach('')
+            IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_08: Chuan hoa ma
+SELECT 'TC_FNX_08' AS TestCase,
+    IF(
+        FN_TrangThaiCuonSach(' cs002 ')
+            = 'CoSan',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+
+
+#Nhóm B – Kiểm thử FN_TrangThaiPhieuMuon
+-- TC_FNX_09: Phieu da tra het
+SELECT 'TC_FNX_09' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PM001')
+            = 'DaTra',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_10: Phieu da tra het, du da qua han
+SELECT 'TC_FNX_10' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PM002')
+            = 'DaTra',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_11: Phieu chua tra va qua han
+SELECT 'TC_FNX_11' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PM003')
+            = 'QuaHan',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_12: Phieu tra mot phan va qua han
+SELECT 'TC_FNX_12' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PM004')
+            = 'QuaHan',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_13: Ma khong ton tai
+SELECT 'TC_FNX_13' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('ZZ_NO_PM')
+            IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_14: NULL va chuoi rong
+SELECT 'TC_FNX_14' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon(NULL) IS NULL
+        AND FN_TrangThaiPhieuMuon('') IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_15: Chuan hoa ma
+SELECT 'TC_FNX_15' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon(' pm001 ')
+            = 'DaTra',
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+
+#Nhóm C – Kiểm thử FN_SoSachDangMuon
+-- TC_FNX_16: Doc gia dang muon 1 cuon
+SELECT 'TC_FNX_16' AS TestCase,
+    IF(
+        FN_SoSachDangMuon('DG001') = 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_17: Doc gia da tra het
+SELECT 'TC_FNX_17' AS TestCase,
+    IF(
+        FN_SoSachDangMuon('DG002') = 0,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_18: Doc gia dang muon nhieu cuon
+SELECT 'TC_FNX_18' AS TestCase,
+    IF(
+        FN_SoSachDangMuon('DG003') = 2,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_19: Doc gia chua tung muon
+SELECT 'TC_FNX_19' AS TestCase,
+    IF(
+        FN_SoSachDangMuon('DG005') = 0,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_20: Ma khong ton tai
+SELECT 'TC_FNX_20' AS TestCase,
+    IF(
+        FN_SoSachDangMuon('ZZ_NO_DG')
+            IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_21: NULL va chuoi rong
+SELECT 'TC_FNX_21' AS TestCase,
+    IF(
+        FN_SoSachDangMuon(NULL) IS NULL
+        AND FN_SoSachDangMuon('') IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_22: Chuan hoa ma
+SELECT 'TC_FNX_22' AS TestCase,
+    IF(
+        FN_SoSachDangMuon(' dg001 ') = 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+
+#Nhóm D – Kiểm thử FN_SoSachQuaHan
+-- TC_FNX_23: Doc gia co 1 cuon qua han
+SELECT 'TC_FNX_23' AS TestCase,
+    IF(
+        FN_SoSachQuaHan('DG001') = 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_24: Doc gia da tra het
+SELECT 'TC_FNX_24' AS TestCase,
+    IF(
+        FN_SoSachQuaHan('DG002') = 0,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_25: Doc gia co nhieu cuon qua han
+SELECT 'TC_FNX_25' AS TestCase,
+    IF(
+        FN_SoSachQuaHan('DG003') = 2,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_26: Doc gia chua tung muon
+SELECT 'TC_FNX_26' AS TestCase,
+    IF(
+        FN_SoSachQuaHan('DG005') = 0,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_27: Ma khong ton tai
+SELECT 'TC_FNX_27' AS TestCase,
+    IF(
+        FN_SoSachQuaHan('ZZ_NO_DG')
+            IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_28: NULL va chuoi rong
+SELECT 'TC_FNX_28' AS TestCase,
+    IF(
+        FN_SoSachQuaHan(NULL) IS NULL
+        AND FN_SoSachQuaHan('') IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_29: Chuan hoa ma
+SELECT 'TC_FNX_29' AS TestCase,
+    IF(
+        FN_SoSachQuaHan(' dg001 ') = 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+#Nhóm E – Kiểm thử FN_SoCuonSachCoSan
+-- TC_FNX_30: Dau sach co 1 cuon co san
+SELECT 'TC_FNX_30' AS TestCase,
+    IF(
+        FN_SoCuonSachCoSan('S001') = 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_31: Dau sach co nhieu cuon co san
+SELECT 'TC_FNX_31' AS TestCase,
+    IF(
+        FN_SoCuonSachCoSan('S002') = 2,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_32: Khong co cuon co san
+SELECT 'TC_FNX_32' AS TestCase,
+    IF(
+        FN_SoCuonSachCoSan('S006') = 0,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_33: Ma khong ton tai
+SELECT 'TC_FNX_33' AS TestCase,
+    IF(
+        FN_SoCuonSachCoSan('ZZ_NO_S')
+            IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_34: Dau vao NULL
+SELECT 'TC_FNX_34' AS TestCase,
+    IF(
+        FN_SoCuonSachCoSan(NULL) IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_35: Chuoi rong va khoang trang
+SELECT 'TC_FNX_35' AS TestCase,
+    IF(
+        FN_SoCuonSachCoSan('') IS NULL
+        AND FN_SoCuonSachCoSan('   ') IS NULL,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+-- TC_FNX_36: Chuan hoa ma
+SELECT 'TC_FNX_36' AS TestCase,
+    IF(
+        FN_SoCuonSachCoSan(' s001 ') = 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+#TC_FNX_37 – Đối chiếu trạng thái toàn bộ cuốn sách
+WITH TrangThaiThucTe AS (
+    SELECT
+        cs.MaCuonSach,
+        CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM CHITIETMUON ct
+                WHERE ct.MaCuonSach = cs.MaCuonSach
+                  AND ct.NgayTra IS NULL
+            ) THEN 'DangMuon'
+            WHEN cs.TinhTrangVatLy = 'Tot'
+                THEN 'CoSan'
+            WHEN cs.TinhTrangVatLy = 'HuHong'
+                THEN 'HuHong'
+            WHEN cs.TinhTrangVatLy = 'Mat'
+                THEN 'Mat'
+            ELSE NULL
+        END AS TrangThaiSQL
+    FROM CUONSACH cs
+)
+SELECT
+    MaCuonSach,
+    TrangThaiSQL,
+    FN_TrangThaiCuonSach(MaCuonSach)
+        AS TrangThaiFunction
+FROM TrangThaiThucTe
+WHERE NOT (
+    TrangThaiSQL <=>
+    FN_TrangThaiCuonSach(MaCuonSach)
+);
+
+#TC_FNX_38 – Đối chiếu trạng thái toàn bộ phiếu mượn
+WITH ThongKePhieu AS (
+    SELECT
+        pm.MaPhieu,
+        pm.HanTra,
+        COUNT(ct.MaChiTiet) AS TongSoCuon,
+        COUNT(ct.NgayTra) AS SoCuonDaTra
+    FROM PHIEUMUON pm
+    LEFT JOIN CHITIETMUON ct
+        ON pm.MaPhieu = ct.MaPhieu
+    GROUP BY pm.MaPhieu, pm.HanTra
+),
+TrangThaiThucTe AS (
+    SELECT
+        MaPhieu,
+        CASE
+            WHEN TongSoCuon = 0
+                THEN 'ChuaCoChiTiet'
+            WHEN TongSoCuon = SoCuonDaTra
+                THEN 'DaTra'
+            WHEN HanTra < CURDATE()
+                THEN 'QuaHan'
+            WHEN SoCuonDaTra > 0
+                THEN 'TraMotPhan'
+            ELSE 'DangMuon'
+        END AS TrangThaiSQL
+    FROM ThongKePhieu
+)
+SELECT
+    MaPhieu,
+    TrangThaiSQL,
+    FN_TrangThaiPhieuMuon(MaPhieu)
+        AS TrangThaiFunction
+FROM TrangThaiThucTe
+WHERE NOT (
+    TrangThaiSQL <=>
+    FN_TrangThaiPhieuMuon(MaPhieu)
+);
+
+#TC_FNX_39 – Đối chiếu số sách đang mượn và quá hạn
+WITH ThongKeDocGia AS (
+    SELECT
+        dg.MaDocGia,
+        SUM(
+            CASE
+                WHEN ct.MaChiTiet IS NOT NULL
+                 AND ct.NgayTra IS NULL
+                THEN 1 ELSE 0
+            END
+        ) AS DangMuonSQL,
+        SUM(
+            CASE
+                WHEN ct.MaChiTiet IS NOT NULL
+                 AND ct.NgayTra IS NULL
+                 AND pm.HanTra < CURDATE()
+                THEN 1 ELSE 0
+            END
+        ) AS QuaHanSQL
+    FROM DOCGIA dg
+    LEFT JOIN PHIEUMUON pm
+        ON dg.MaDocGia = pm.MaDocGia
+    LEFT JOIN CHITIETMUON ct
+        ON pm.MaPhieu = ct.MaPhieu
+    GROUP BY dg.MaDocGia
+)
+SELECT
+    MaDocGia,
+    DangMuonSQL,
+    FN_SoSachDangMuon(MaDocGia)
+        AS DangMuonFunction,
+    QuaHanSQL,
+    FN_SoSachQuaHan(MaDocGia)
+        AS QuaHanFunction
+FROM ThongKeDocGia
+WHERE NOT (
+    DangMuonSQL <=> FN_SoSachDangMuon(MaDocGia)
+)
+OR NOT (
+    QuaHanSQL <=> FN_SoSachQuaHan(MaDocGia)
+);
+
+#TC_FNX_40 – Đối chiếu số cuốn có sẵn
+WITH ThongKeCoSan AS (
+    SELECT
+        s.MaSach,
+        (
+            SELECT COUNT(*)
+            FROM CUONSACH cs
+            WHERE cs.MaSach = s.MaSach
+              AND cs.TinhTrangVatLy = 'Tot'
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM CHITIETMUON ct
+                  WHERE ct.MaCuonSach = cs.MaCuonSach
+                    AND ct.NgayTra IS NULL
+              )
+        ) AS SoCuonCoSanSQL
+    FROM SACH s
+)
+SELECT
+    MaSach,
+    SoCuonCoSanSQL,
+    FN_SoCuonSachCoSan(MaSach)
+        AS SoCuonCoSanFunction
+FROM ThongKeCoSan
+WHERE NOT (
+    SoCuonCoSanSQL <=>
+    FN_SoCuonSachCoSan(MaSach)
+);
+
+#TC_FNX_41 – Kiểm tra tính nhất quán nghiệp vụ
+SELECT
+    MaDocGia,
+    FN_SoSachDangMuon(MaDocGia)
+        AS SoSachDangMuon,
+    FN_SoSachQuaHan(MaDocGia)
+        AS SoSachQuaHan
+FROM DOCGIA
+WHERE FN_SoSachQuaHan(MaDocGia)
+        > FN_SoSachDangMuon(MaDocGia)
+   OR FN_SoSachQuaHan(MaDocGia) < 0
+   OR FN_SoSachDangMuon(MaDocGia) < 0
+   OR FN_SoSachQuaHan(MaDocGia) IS NULL
+   OR FN_SoSachDangMuon(MaDocGia) IS NULL;
+
+
+
+
+
+#TC_FNX_43 – Kiểm thử phiếu đang mượn và trả một phần
+SET @BeforeBorrow =
+    FN_SoSachDangMuon('DG001');
+
+SET @BeforeOverdue =
+    FN_SoSachQuaHan('DG001');
+
+SET @BeforeAvailableS001 =
+    FN_SoCuonSachCoSan('S001');
+
+SET @BeforeAvailableS002 =
+    FN_SoCuonSachCoSan('S002');
+
+START TRANSACTION;
+
+INSERT INTO PHIEUMUON (
+    MaPhieu,
+    MaDocGia,
+    MaNhanVien,
+    NgayMuon,
+    HanTra
+)
+VALUES (
+    'PMF001',
+    'DG001',
+    'NV001',
+    CURDATE(),
+    DATE_ADD(CURDATE(), INTERVAL 14 DAY)
+);
+
+INSERT INTO CHITIETMUON (
+    MaChiTiet,
+    MaPhieu,
+    MaCuonSach,
+    NgayTra,
+    TinhTrangLucTra
+)
+VALUES
+    ('CTF001', 'PMF001', 'CS002', NULL, NULL),
+    ('CTF002', 'PMF001', 'CS004', NULL, NULL);
+
+SELECT
+    'TC_FNX_43A' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PMF001')
+            = 'DangMuon'
+        AND FN_TrangThaiCuonSach('CS002')
+            = 'DangMuon'
+        AND FN_TrangThaiCuonSach('CS004')
+            = 'DangMuon'
+        AND FN_SoSachDangMuon('DG001')
+            = @BeforeBorrow + 2
+        AND FN_SoSachQuaHan('DG001')
+            = @BeforeOverdue
+        AND FN_SoCuonSachCoSan('S001')
+            = @BeforeAvailableS001 - 1
+        AND FN_SoCuonSachCoSan('S002')
+            = @BeforeAvailableS002 - 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+
+UPDATE CHITIETMUON
+SET
+    NgayTra = CURDATE(),
+    TinhTrangLucTra = 'Tot'
+WHERE MaChiTiet = 'CTF001';
+
+SELECT
+    'TC_FNX_43B' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PMF001')
+            = 'TraMotPhan'
+        AND FN_TrangThaiCuonSach('CS002')
+            = 'CoSan'
+        AND FN_TrangThaiCuonSach('CS004')
+            = 'DangMuon'
+        AND FN_SoSachDangMuon('DG001')
+            = @BeforeBorrow + 1
+        AND FN_SoCuonSachCoSan('S001')
+            = @BeforeAvailableS001,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+UPDATE CHITIETMUON
+SET
+    NgayTra = CURDATE(),
+    TinhTrangLucTra = 'HuHong'
+WHERE MaChiTiet = 'CTF002';
+
+SELECT
+    'TC_FNX_43C' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PMF001')
+            = 'DaTra'
+        AND FN_TrangThaiCuonSach('CS004')
+            = 'HuHong'
+        AND FN_SoSachDangMuon('DG001')
+            = @BeforeBorrow
+        AND FN_SoCuonSachCoSan('S002')
+            = @BeforeAvailableS002 - 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+SELECT
+    MaCuonSach,
+    TinhTrangVatLy,
+    FN_TrangThaiCuonSach(MaCuonSach)
+        AS TrangThai
+FROM CUONSACH
+WHERE MaCuonSach IN ('CS002', 'CS004');
+
+ROLLBACK;
+
+SELECT
+    'TC_FNX_43D' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PMF001') IS NULL
+        AND FN_TrangThaiCuonSach('CS002')
+            = 'CoSan'
+        AND FN_TrangThaiCuonSach('CS004')
+            = 'CoSan'
+        AND FN_SoSachDangMuon('DG001')
+            = @BeforeBorrow
+        AND FN_SoSachQuaHan('DG001')
+            = @BeforeOverdue
+        AND FN_SoCuonSachCoSan('S001')
+            = @BeforeAvailableS001
+        AND FN_SoCuonSachCoSan('S002')
+            = @BeforeAvailableS002,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+
+#TC_FNX_44 – Kiểm thử đúng ngày đến hạn
+SET @BeforeOverdue =
+    FN_SoSachQuaHan('DG001');
+
+SET @BeforeBorrow =
+    FN_SoSachDangMuon('DG001');
+
+START TRANSACTION;
+
+INSERT INTO PHIEUMUON (
+    MaPhieu,
+    MaDocGia,
+    MaNhanVien,
+    NgayMuon,
+    HanTra
+)
+VALUES (
+    'PMF002',
+    'DG001',
+    'NV001',
+    CURDATE(),
+    CURDATE()
+);
+
+INSERT INTO CHITIETMUON (
+    MaChiTiet,
+    MaPhieu,
+    MaCuonSach,
+    NgayTra,
+    TinhTrangLucTra
+)
+VALUES (
+    'CTF003',
+    'PMF002',
+    'CS006',
+    NULL,
+    NULL
+);
+
+SELECT
+    'TC_FNX_44' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PMF002')
+            = 'DangMuon'
+        AND FN_SoSachDangMuon('DG001')
+            = @BeforeBorrow + 1
+        AND FN_SoSachQuaHan('DG001')
+            = @BeforeOverdue,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+ROLLBACK;
+
+
+#TC_FNX_45 – Kiểm thử chuyển sang quá hạn và trả trễ
+SET @BeforeOverdue =
+    FN_SoSachQuaHan('DG001');
+
+SET @BeforeBorrow =
+    FN_SoSachDangMuon('DG001');
+
+START TRANSACTION;
+
+INSERT INTO PHIEUMUON (
+    MaPhieu,
+    MaDocGia,
+    MaNhanVien,
+    NgayMuon,
+    HanTra
+)
+VALUES (
+    'PMF002',
+    'DG001',
+    'NV001',
+    DATE_SUB(CURDATE(), INTERVAL 7 DAY),
+    DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+);
+
+INSERT INTO CHITIETMUON (
+    MaChiTiet,
+    MaPhieu,
+    MaCuonSach,
+    NgayTra,
+    TinhTrangLucTra
+)
+VALUES (
+    'CTF003',
+    'PMF002',
+    'CS002',
+    NULL,
+    NULL
+);
+
+
+SELECT
+    'TC_FNX_45A' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PMF002')
+            = 'QuaHan'
+        AND FN_SoSachQuaHan('DG001')
+            = @BeforeOverdue + 1
+        AND FN_SoSachDangMuon('DG001')
+            = @BeforeBorrow + 1,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+
+UPDATE CHITIETMUON
+SET
+    NgayTra = CURDATE(),
+    TinhTrangLucTra = 'Tot'
+WHERE MaChiTiet = 'CTF003';
+
+
+SELECT
+    'TC_FNX_45B' AS TestCase,
+    IF(
+        FN_TrangThaiPhieuMuon('PMF002')
+            = 'DaTra'
+        AND FN_SoSachQuaHan('DG001')
+            = @BeforeOverdue
+        AND FN_SoSachDangMuon('DG001')
+            = @BeforeBorrow,
+        'PASS', 'FAIL'
+    ) AS KetQua;
+
+SELECT
+    FN_SoNgayQuaHan(
+        pm.HanTra,
+        ct.NgayTra
+    ) AS SoNgayTraTre
+FROM PHIEUMUON pm
+INNER JOIN CHITIETMUON ct
+    ON pm.MaPhieu = ct.MaPhieu
+WHERE ct.MaChiTiet = 'CTF003';
+
+
+ROLLBACK;
