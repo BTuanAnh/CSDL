@@ -209,6 +209,70 @@ Chi tiết nhân viên
 
                                 </div>
 
+                            {% elif employee.VaiTro == 'STAFF' %}
+
+                                {% if employee.TrangThai == 'HoatDong' %}
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'nhanvien.lock_account',
+                                            ma_nhan_vien=employee.MaNhanVien
+                                        ) }}"
+                                        onsubmit="return confirm(
+                                            'Bạn có chắc chắn muốn khóa tài khoản này?'
+                                        );"
+                                        class="d-inline"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-outline-danger"
+                                        >
+                                            <i class="bi bi-lock me-1"></i>
+                                            Khóa tài khoản
+                                        </button>
+
+                                    </form>
+
+                                {% elif employee.TrangThai == 'BiKhoa' %}
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'nhanvien.unlock_account',
+                                            ma_nhan_vien=employee.MaNhanVien
+                                        ) }}"
+                                        onsubmit="return confirm(
+                                            'Bạn có chắc chắn muốn mở khóa tài khoản này?'
+                                        );"
+                                        class="d-inline"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-outline-success"
+                                        >
+                                            <i class="bi bi-unlock me-1"></i>
+                                            Mở khóa tài khoản
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
                             {% endif %}
 
                         {% else %}

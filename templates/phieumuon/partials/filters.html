@@ -1,0 +1,217 @@
+<section class="card loan-panel mb-4">
+
+    <div class="card-header loan-panel-header">
+
+        <h5 class="mb-0">
+
+            <i class="bi bi-funnel me-2"></i>
+
+            Tìm kiếm và bộ lọc
+
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <form id="loan-filter-form"
+              method="GET"
+              action="{{ url_for('phieumuon.index') }}">
+
+            <!-- Khi tìm kiếm, quay về trang đầu -->
+            <input type="hidden"
+                   name="page"
+                   value="1">
+
+
+            <div class="row g-3">
+
+                <!-- Từ khóa -->
+                <div class="col-12 col-lg-8">
+
+                    <label for="loan-keyword"
+                           class="form-label">
+
+                        Từ khóa tìm kiếm
+
+                    </label>
+
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+
+                            <i class="bi bi-search"></i>
+
+                        </span>
+
+
+                        <input type="search"
+                               class="form-control"
+                               id="loan-keyword"
+                               name="q"
+                               value="{{ filters.q }}"
+                               maxlength="255"
+                               placeholder="Mã phiếu, độc giả, nhân viên, sách...">
+
+                    </div>
+
+                </div>
+
+
+                <!-- Trạng thái -->
+                <div class="col-12 col-lg-4">
+
+                    <label for="loan-status"
+                           class="form-label">
+
+                        Trạng thái phiếu
+
+                    </label>
+
+
+                    <select class="form-select"
+                            id="loan-status"
+                            name="trang_thai">
+
+                        <option value="">
+                            Tất cả trạng thái
+                        </option>
+
+
+                        {% for value, label
+                               in status_labels.items() %}
+
+                        <option value="{{ value }}"
+                            {% if filters.trang_thai == value %}
+                                selected
+                            {% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- Từ ngày -->
+                <div class="col-12 col-md-4">
+
+                    <label for="loan-from-date"
+                           class="form-label">
+
+                        Từ ngày mượn
+
+                    </label>
+
+
+                    <input type="date"
+                           class="form-control"
+                           id="loan-from-date"
+                           name="tu_ngay"
+                           min="1000-01-01"
+                           max="9999-12-31"
+                           value="{{ filters.tu_ngay }}">
+
+                </div>
+
+
+                <!-- Đến ngày -->
+                <div class="col-12 col-md-4">
+
+                    <label for="loan-to-date"
+                           class="form-label">
+
+                        Đến ngày mượn
+
+                    </label>
+
+
+                    <input type="date"
+                           class="form-control"
+                           id="loan-to-date"
+                           name="den_ngay"
+                           min="1000-01-01"
+                           max="9999-12-31"
+                           value="{{ filters.den_ngay }}">
+
+                    <div class="invalid-feedback">
+                        Đến ngày không được nhỏ hơn từ ngày.
+                    </div>
+
+                </div>
+
+
+                <!-- Kích thước trang -->
+                <div class="col-12 col-md-4">
+
+                    <label for="loan-per-page"
+                           class="form-label">
+
+                        Số bản ghi mỗi trang
+
+                    </label>
+
+
+                    <select class="form-select"
+                            id="loan-per-page"
+                            name="per_page">
+
+                        {% for size in per_page_options %}
+
+                        <option value="{{ size }}"
+                            {% if filters.per_page == size %}
+                                selected
+                            {% endif %}>
+
+                            {{ size }} bản ghi
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- Các nút thao tác -->
+                <div class="col-12">
+
+                    <div class="loan-filter-actions">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-search me-1"></i>
+
+                            Tìm kiếm
+
+                        </button>
+
+
+                        <a href="{{ url_for('phieumuon.index') }}"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                            Đặt lại
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>

@@ -23,6 +23,9 @@ from routes.docgia import docgia_bp
 from routes.tacgia import tacgia_bp
 from routes.theloai import theloai_bp
 from routes.nhanvien import nhanvien_bp
+from routes.phieumuon import phieumuon_bp
+from routes.quahan import quahan_bp
+from routes.thongke import thongke_bp
 
 # =====================================
 # 1. KHỞI TẠO ỨNG DỤNG
@@ -46,6 +49,9 @@ app.register_blueprint(docgia_bp)
 app.register_blueprint(tacgia_bp)
 app.register_blueprint(theloai_bp)
 app.register_blueprint(nhanvien_bp)
+app.register_blueprint(phieumuon_bp)
+app.register_blueprint(quahan_bp)
+app.register_blueprint(thongke_bp)
 
 # =====================================
 # 2. BIẾN DÙNG CHUNG CHO TEMPLATE

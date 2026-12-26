@@ -1,0 +1,1176 @@
+
+{% extends "base.html" %}
+
+{% block title %}Thống kê thư viện{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">Trang chủ</li>
+        <li class="breadcrumb-item active">
+            Thống kê
+        </li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block page_title %}
+Thống kê hoạt động thư viện
+{% endblock %}
+
+{% block extra_css %}
+{{ super() }}
+<link rel="stylesheet"
+      href="{{ url_for(
+          'static',
+          filename='css/reporting.css'
+      ) }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="report-page statistics-page">
+
+    <!-- THỐNG KÊ TỔNG QUAN -->
+    <div class="report-section-heading">
+
+        <h5>Tổng quan thư viện</h5>
+
+        <small class="text-muted">
+            Toàn bộ dữ liệu
+        </small>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        {% set stat_cards = [
+            ('Tổng đầu sách', overview.TongSoDauSach, 'bi-book', 'primary'),
+            ('Tổng cuốn sách', overview.TongSoCuonSach, 'bi-bookshelf', 'primary'),
+            ('Tổng độc giả', overview.TongSoDocGia, 'bi-people', 'primary'),
+            ('Tổng nhân viên', overview.TongSoNhanVien, 'bi-person-badge', 'primary'),
+            ('Tổng phiếu mượn', overview.TongSoPhieuMuon, 'bi-journal-text', 'primary'),
+            ('Tổng lượt mượn', overview.TongSoLuotMuon, 'bi-box-arrow-up-right', 'primary'),
+            ('Tổng lượt trả', overview.TongSoLuotTra, 'bi-box-arrow-in-down', 'success'),
+            ('Sách có sẵn', overview.SoCuonCoSan, 'bi-check-circle', 'success'),
+            ('Sách đang mượn', overview.SoCuonDangMuon, 'bi-journal-bookmark', 'warning'),
+            ('Sách quá hạn', overview.SoCuonQuaHan, 'bi-clock-history', 'danger'),
+            ('Sách hư hỏng', overview.SoCuonHuHong, 'bi-exclamation-circle', 'danger'),
+            ('Sách bị mất', overview.SoCuonBiMat, 'bi-bookmark-x', 'danger')
+        ] %}
+
+        {% for label, value, icon, color in stat_cards %}
+
+        <div class="col-6 col-md-4 col-xl-3">
+
+            <div class="report-stat-card">
+
+                <div class="report-stat-icon report-{{ color }}">
+                    <i class="bi {{ icon }}"></i>
+                </div>
+
+                <div>
+
+                    <div class="report-stat-label">
+                        {{ label }}
+                    </div>
+
+                    <div class="report-stat-value">
+                        {{ value }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- BỘ LỌC THỜI GIAN -->
+    <div class="card report-panel mb-4">
+
+        <div class="card-header report-panel-header">
+
+            <h5 class="mb-0">
+                <i class="bi bi-funnel me-2"></i>
+                Bộ lọc thống kê
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="GET"
+                  action="{{ url_for('thongke.index') }}"
+                  id="statisticsFilter">
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Từ ngày
+                        </label>
+
+                        <input type="date"
+                               name="tu_ngay"
+                               id="statisticsStart"
+                               class="form-control"
+                               value="{{ filters.tu_ngay.isoformat() }}"
+                               max="{{ today.isoformat() }}"
+                               required>
+
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Đến ngày
+                        </label>
+
+                        <input type="date"
+                               name="den_ngay"
+                               id="statisticsEnd"
+                               class="form-control"
+                               value="{{ filters.den_ngay.isoformat() }}"
+                               max="{{ today.isoformat() }}"
+                               required>
+
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Thống kê theo
+                        </label>
+
+                        <select name="kieu"
+                                class="form-select">
+
+                            {% for value, label in [
+                                ('NGAY', 'Ngày'),
+                                ('THANG', 'Tháng'),
+                                ('NAM', 'Năm')
+                            ] %}
+
+                            <option value="{{ value }}"
+                                {% if filters.kieu == value %}
+                                    selected
+                                {% endif %}>
+
+                                {{ label }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Xếp hạng sách
+                        </label>
+
+                        <select name="top"
+                                class="form-select">
+
+                            {% for top in [5, 10, 20] %}
+
+                            <option value="{{ top }}"
+                                {% if filters.top == top %}
+                                    selected
+                                {% endif %}>
+
+                                Top {{ top }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <div class="d-flex gap-2 flex-wrap">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-bar-chart me-1"></i>
+                                Xem thống kê
+
+                            </button>
+
+                            <a href="{{ url_for('thongke.index') }}"
+                               class="btn btn-outline-secondary">
+
+                                Đặt lại
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <small class="text-muted d-block mt-3">
+
+                Bộ lọc áp dụng cho biểu đồ mượn – trả,
+                tỷ lệ trả đúng hạn và xếp hạng sách.
+                Các thống kê tổng quan và thể loại
+                sử dụng toàn bộ dữ liệu.
+
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- TỔNG HỢP TRONG KHOẢNG THỜI GIAN -->
+    <div class="report-section-heading">
+
+        <h5>Hoạt động trong kỳ</h5>
+
+        <small class="text-muted">
+
+            {{ filters.tu_ngay.strftime('%d/%m/%Y') }}
+            –
+            {{ filters.den_ngay.strftime('%d/%m/%Y') }}
+
+        </small>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        {% for label, value, icon, color in [
+            ('Phiếu mượn', period_summary.SoPhieuMuon, 'bi-journal', 'primary'),
+            ('Lượt mượn', period_summary.SoLuotMuon, 'bi-arrow-up-right', 'primary'),
+            ('Lượt trả', period_summary.SoLuotTra, 'bi-arrow-down-left', 'success'),
+            ('Trả trễ hạn', period_summary.SoLuotTraTreHan, 'bi-clock', 'danger')
+        ] %}
+
+        <div class="col-6 col-xl-3">
+
+            <div class="report-stat-card">
+
+                <div class="report-stat-icon report-{{ color }}">
+                    <i class="bi {{ icon }}"></i>
+                </div>
+
+                <div>
+
+                    <div class="report-stat-label">
+                        {{ label }}
+                    </div>
+
+                    <div class="report-stat-value">
+                        {{ value }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- BIỂU ĐỒ -->
+    <div class="row g-4 mb-4">
+
+        <!-- 1. MƯỢN - TRẢ -->
+        <div class="col-12">
+
+            <div class="card report-panel h-100">
+
+                <div class="card-header report-panel-header">
+
+                    <h5 class="mb-0">
+                        <i class="bi bi-graph-up me-2"></i>
+                        Thống kê mượn – trả theo thời gian
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="report-chart report-chart-wide">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 2. TRẠNG THÁI SÁCH -->
+        <div class="col-12 col-lg-6">
+
+            <div class="card report-panel h-100">
+
+                <div class="card-header report-panel-header">
+
+                    <h5 class="mb-0">
+                        Trạng thái cuốn sách
+                    </h5>
+
+                    <small class="text-muted">
+                        Toàn bộ thư viện
+                    </small>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="report-chart">
+                        <canvas id="bookStatusChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 3. TRẢ ĐÚNG HẠN -->
+        <div class="col-12 col-lg-6">
+
+            <div class="card report-panel h-100">
+
+                <div class="card-header report-panel-header">
+
+                    <h5 class="mb-0">
+                        Tỷ lệ trả sách đúng hạn
+                    </h5>
+
+                    <small class="text-muted">
+                        Trong khoảng thời gian đã chọn
+                    </small>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="text-center mb-2">
+
+                        <span class="fs-3 fw-bold text-success">
+
+                            {% if period_summary.TyLeTraDungHan is not none %}
+
+                                {{ period_summary.TyLeTraDungHan }}%
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                    <div class="report-chart report-chart-small">
+                        <canvas id="returnStatusChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 4. TOP SÁCH -->
+        <div class="col-12">
+
+            <div class="card report-panel">
+
+                <div class="card-header report-panel-header">
+
+                    <h5 class="mb-0">
+                        Top {{ filters.top }}
+                        sách được mượn nhiều nhất
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="report-chart"
+                         id="topChartContainer">
+
+                        <canvas id="topBooksChart"></canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 5. SÁCH THEO THỂ LOẠI -->
+        <div class="col-12 col-xl-6">
+
+            <div class="card report-panel h-100">
+
+                <div class="card-header report-panel-header">
+
+                    <h5 class="mb-0">
+                        Số lượng sách theo thể loại
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="report-chart">
+                        <canvas id="categoryBooksChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 6. LƯỢT MƯỢN THEO THỂ LOẠI -->
+        <div class="col-12 col-xl-6">
+
+            <div class="card report-panel h-100">
+
+                <div class="card-header report-panel-header">
+
+                    <h5 class="mb-0">
+                        Lượt mượn – trả theo thể loại
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="report-chart">
+                        <canvas id="categoryLoansChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BẢNG XẾP HẠNG -->
+    <div class="card report-panel mb-4">
+
+        <div class="card-header report-panel-header">
+
+            <h5 class="mb-0">
+                Bảng xếp hạng sách được mượn nhiều
+            </h5>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle report-table mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>Hạng</th>
+                        <th>Mã sách</th>
+                        <th>Tên sách</th>
+                        <th>Thể loại</th>
+                        <th>Lượt mượn</th>
+                        <th>Tổng số cuốn</th>
+                        <th>Có sẵn hiện tại</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for book in top_books %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ book.XepHang }}</strong>
+                        </td>
+
+                        <td>{{ book.MaSach }}</td>
+
+                        <td class="fw-semibold">
+                            {{ book.TenSach }}
+                        </td>
+
+                        <td>{{ book.TenTheLoai }}</td>
+
+                        <td class="fw-semibold text-primary">
+                            {{ book.SoLuotMuon }}
+                        </td>
+
+                        <td>{{ book.TongSoCuonSach }}</td>
+
+                        <td class="text-success">
+                            {{ book.SoCuonCoSan }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+
+                            Không có dữ liệu trong khoảng thời gian này.
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- BẢNG THỐNG KÊ THỂ LOẠI -->
+    <div class="card report-panel mb-4">
+
+        <div class="card-header report-panel-header">
+
+            <h5 class="mb-0">
+                Bảng thống kê chi tiết theo thể loại
+            </h5>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle report-table mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>Thể loại</th>
+                        <th>Đầu sách</th>
+                        <th>Tổng cuốn</th>
+                        <th>Có sẵn</th>
+                        <th>Đang mượn</th>
+                        <th>Quá hạn</th>
+                        <th>Hư hỏng</th>
+                        <th>Bị mất</th>
+                        <th>Khác</th>
+                        <th>Lượt mượn</th>
+                        <th>Lượt trả</th>
+                        <th>Tỷ lệ mượn</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for category in categories %}
+
+                    <tr>
+
+                        <td class="fw-semibold">
+                            {{ category.TenTheLoai }}
+                        </td>
+
+                        <td>{{ category.SoDauSach }}</td>
+
+                        <td>{{ category.TongSoCuonSach }}</td>
+
+                        <td class="text-success">
+                            {{ category.SoCuonCoSan }}
+                        </td>
+
+                        <td>{{ category.SoCuonDangMuon }}</td>
+
+                        <td class="text-danger">
+                            {{ category.SoCuonQuaHan }}
+                        </td>
+
+                        <td>{{ category.SoCuonHuHong }}</td>
+
+                        <td>{{ category.SoCuonBiMat }}</td>
+
+                        <td>{{ category.SoCuonKhac }}</td>
+
+                        <td>{{ category.TongSoLuotMuon }}</td>
+
+                        <td>{{ category.TongSoLuotTra }}</td>
+
+                        <td>
+
+                            {{ '%.2f'|format(
+                                category.TyLeLuotMuon or 0
+                            ) }}%
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="12"
+                            class="text-center text-muted py-4">
+                            Chưa có dữ liệu thể loại.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- BẢNG THỐNG KÊ THEO THỜI GIAN -->
+    <div class="card report-panel">
+
+        <div class="card-header report-panel-header">
+
+            <h5 class="mb-0">
+                Bảng thống kê mượn – trả theo thời gian
+            </h5>
+
+        </div>
+
+        <div class="table-responsive report-table-scroll">
+
+            <table class="table table-hover
+                          align-middle report-table mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Phiếu mượn</th>
+                        <th>Lượt mượn</th>
+                        <th>Lượt trả</th>
+                        <th>Trả đúng hạn</th>
+                        <th>Trả trễ hạn</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in timeline %}
+
+                    <tr>
+
+                        <td>{{ row.NhanThoiGian }}</td>
+
+                        <td>{{ row.SoPhieuMuon }}</td>
+
+                        <td>{{ row.SoLuotMuon }}</td>
+
+                        <td>{{ row.SoLuotTra }}</td>
+
+                        <td class="text-success">
+                            {{ row.SoLuotTraDungHan }}
+                        </td>
+
+                        <td class="text-danger">
+                            {{ row.SoLuotTraTreHan }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+                <tfoot class="table-light fw-semibold">
+
+                    <tr>
+
+                        <td>Tổng cộng</td>
+
+                        <td>{{ period_summary.SoPhieuMuon }}</td>
+
+                        <td>{{ period_summary.SoLuotMuon }}</td>
+
+                        <td>{{ period_summary.SoLuotTra }}</td>
+
+                        <td>{{ period_summary.SoLuotTraDungHan }}</td>
+
+                        <td>{{ period_summary.SoLuotTraTreHan }}</td>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DỮ LIỆU CHO CHART.JS -->
+<script type="application/json" id="statisticsChartData">
+    {{ chart_data | tojson }}
+</script>
+
+{% endblock %}
+
+
+{% block extra_js %}
+{{ super() }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const start = document.getElementById(
+        "statisticsStart"
+    );
+
+    const end = document.getElementById(
+        "statisticsEnd"
+    );
+
+    function updateDateRange() {
+
+        end.min = start.value;
+
+    }
+
+    start.addEventListener(
+        "change",
+        updateDateRange
+    );
+
+    updateDateRange();
+
+    const data = JSON.parse(
+        document.getElementById(
+            "statisticsChartData"
+        ).textContent
+    );
+
+    // Bảng dữ liệu vẫn hoạt động nếu CDN bị lỗi.
+
+    if (typeof Chart === "undefined") {
+
+        document.querySelectorAll(
+            ".report-chart"
+        ).forEach(container => {
+
+            container.textContent =
+                "Không tải được thư viện biểu đồ. " +
+                "Vui lòng xem bảng thống kê bên dưới.";
+
+        });
+
+        return;
+    }
+
+    Chart.defaults.font.family =
+        "system-ui, sans-serif";
+
+    Chart.defaults.color = "#64748b";
+
+    const colors = {
+
+        blue: "#2563eb",
+        green: "#16a34a",
+        orange: "#f59e0b",
+        red: "#dc2626",
+        gray: "#64748b",
+        purple: "#7c3aed"
+    };
+
+
+    // ==============================================
+    // HỖ TRỢ KHỞI TẠO BIỂU ĐỒ
+    // ==============================================
+
+    function showEmptyChart(id) {
+
+        const canvas = document.getElementById(id);
+
+        const message = document.createElement("div");
+
+        message.className =
+            "report-chart-empty";
+
+        message.textContent =
+            "Không có dữ liệu thống kê.";
+
+        canvas.hidden = true;
+
+        canvas.parentElement.appendChild(message);
+
+    }
+
+    function drawChart(id, config, values) {
+
+        if (
+            !values.length ||
+            values.every(value => Number(value) === 0)
+        ) {
+
+            showEmptyChart(id);
+
+            return;
+        }
+
+        new Chart(
+            document.getElementById(id),
+            config
+        );
+    }
+
+    function cartesianOptions(horizontal = false) {
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            indexAxis: horizontal ? "y" : "x",
+
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+            },
+
+            scales: {
+
+                x: horizontal ? {
+
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+
+                } : {
+
+                    grid: { display: false }
+
+                },
+
+                y: horizontal ? {
+
+                    grid: { display: false }
+
+                } : {
+
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+
+                }
+            }
+        };
+    }
+
+    function doughnutOptions() {
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: "65%",
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+            }
+        };
+    }
+
+
+    // ==============================================
+    // 1. MƯỢN - TRẢ THEO THỜI GIAN
+    // ==============================================
+
+    drawChart(
+        "timelineChart",
+        {
+            type: "line",
+
+            data: {
+
+                labels: data.timeline.labels,
+
+                datasets: [
+                    {
+                        label: "Lượt mượn",
+                        data: data.timeline.borrowed,
+                        borderColor: colors.blue,
+                        backgroundColor: colors.blue,
+                        tension: 0.25,
+                        pointRadius: 3
+                    },
+                    {
+                        label: "Lượt trả",
+                        data: data.timeline.returned,
+                        borderColor: colors.green,
+                        backgroundColor: colors.green,
+                        tension: 0.25,
+                        pointRadius: 3
+                    },
+                    {
+                        label: "Trả trễ hạn",
+                        data: data.timeline.late,
+                        borderColor: colors.red,
+                        backgroundColor: colors.red,
+                        borderDash: [5, 5],
+                        tension: 0.25,
+                        pointRadius: 3
+                    }
+                ]
+            },
+
+            options: cartesianOptions()
+        },
+
+        [
+            ...data.timeline.borrowed,
+            ...data.timeline.returned
+        ]
+    );
+
+
+    // ==============================================
+    // 2. TRẠNG THÁI CUỐN SÁCH
+    // ==============================================
+
+    drawChart(
+        "bookStatusChart",
+        {
+            type: "doughnut",
+
+            data: {
+
+                labels: data.book_status.labels,
+
+                datasets: [{
+                    data: data.book_status.values,
+
+                    backgroundColor: [
+                        colors.green,
+                        colors.blue,
+                        colors.orange,
+                        colors.red,
+                        colors.gray
+                    ],
+
+                    borderWidth: 2
+                }]
+            },
+
+            options: doughnutOptions()
+        },
+
+        data.book_status.values
+    );
+
+
+    // ==============================================
+    // 3. TRẢ ĐÚNG HẠN / TRỄ HẠN
+    // ==============================================
+
+    drawChart(
+        "returnStatusChart",
+        {
+            type: "doughnut",
+
+            data: {
+
+                labels: data.return_status.labels,
+
+                datasets: [{
+                    data: data.return_status.values,
+
+                    backgroundColor: [
+                        colors.green,
+                        colors.red
+                    ],
+
+                    borderWidth: 2
+                }]
+            },
+
+            options: doughnutOptions()
+        },
+
+        data.return_status.values
+    );
+
+
+    // ==============================================
+    // 4. TOP SÁCH ĐƯỢC MƯỢN NHIỀU
+    // ==============================================
+
+    document.getElementById(
+        "topChartContainer"
+    ).style.height = Math.max(
+        300,
+        data.top_books.labels.length * 38 + 70
+    ) + "px";
+
+    const topOptions = cartesianOptions(true);
+
+    topOptions.plugins.legend.display = false;
+
+    drawChart(
+        "topBooksChart",
+        {
+            type: "bar",
+
+            data: {
+
+                labels: data.top_books.labels,
+
+                datasets: [{
+                    label: "Lượt mượn",
+                    data: data.top_books.values,
+                    backgroundColor: colors.blue,
+                    borderRadius: 5
+                }]
+            },
+
+            options: topOptions
+        },
+
+        data.top_books.values
+    );
+
+
+    // ==============================================
+    // 5. SỐ LƯỢNG SÁCH THEO THỂ LOẠI
+    // ==============================================
+
+    drawChart(
+        "categoryBooksChart",
+        {
+            type: "bar",
+
+            data: {
+
+                labels: data.categories.labels,
+
+                datasets: [
+                    {
+                        label: "Đầu sách",
+                        data: data.categories.titles,
+                        backgroundColor: colors.blue,
+                        borderRadius: 4
+                    },
+                    {
+                        label: "Cuốn sách",
+                        data: data.categories.copies,
+                        backgroundColor: colors.purple,
+                        borderRadius: 4
+                    }
+                ]
+            },
+
+            options: cartesianOptions()
+        },
+
+        [
+            ...data.categories.titles,
+            ...data.categories.copies
+        ]
+    );
+
+
+    // ==============================================
+    // 6. LƯỢT MƯỢN - TRẢ THEO THỂ LOẠI
+    // ==============================================
+
+    drawChart(
+        "categoryLoansChart",
+        {
+            type: "bar",
+
+            data: {
+
+                labels: data.categories.labels,
+
+                datasets: [
+                    {
+                        label: "Lượt mượn",
+                        data: data.categories.borrowed,
+                        backgroundColor: colors.blue,
+                        borderRadius: 4
+                    },
+                    {
+                        label: "Lượt trả",
+                        data: data.categories.returned,
+                        backgroundColor: colors.green,
+                        borderRadius: 4
+                    }
+                ]
+            },
+
+            options: cartesianOptions()
+        },
+
+        [
+            ...data.categories.borrowed,
+            ...data.categories.returned
+        ]
+    );
+
+});
+</script>
+
+{% endblock %}

@@ -117,14 +117,37 @@
             ('thong-ke', 'bi-bar-chart', 'Thống kê')
         ] %}
 
+        {% set operation_endpoints = {
+            'muon-tra': 'phieumuon.index',
+            'qua-han': 'quahan.index',
+            'thong-ke': 'thongke.index'
+        } %}
+
         {% for slug, icon, label in operation_items %}
 
-            <a href="{{ url_for('module_page', slug=slug) }}"
+            <a href="{{ url_for(operation_endpoints[slug])
+                        if slug in operation_endpoints
+                        else url_for('module_page', slug=slug) }}"
 
                title="{{ label }}"
 
                class="sidebar-link
-               {{ 'active' if active_menu == slug else '' }}">
+               {{ 'active'
+                  if (
+                      active_menu == slug
+                      or (
+                          slug == 'muon-tra'
+                          and request.blueprint == 'phieumuon'
+                      )
+                      or (
+                          slug in ('qua-han', 'thong-ke')
+                          and request.blueprint
+                              == ('quahan' if slug == 'qua-han'
+                                  else 'thongke')
+                      )
+                  )
+                  else ''
+               }}">
 
                 <i class="bi {{ icon }}"></i>
                 <span>{{ label }}</span>

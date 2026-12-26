@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}
+Danh sách phiếu mượn
+{% endblock %}
+
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+            Trang chủ
+        </li>
+
+        <li class="breadcrumb-item active"
+            aria-current="page">
+            Quản lý mượn sách
+        </li>
+    </ol>
+</nav>
+{% endblock %}
+
+
+{% block page_title %}
+Danh sách phiếu mượn
+{% endblock %}
+
+
+{% block page_actions %}
+
+<a href="{{ url_for('phieumuon.create') }}"
+   class="btn btn-primary">
+
+    <i class="bi bi-plus-circle me-1"></i>
+    Lập phiếu mượn
+
+</a>
+
+{% endblock %}
+
+
+{% block extra_css %}
+{{ super() }}
+
+<link rel="stylesheet"
+      href="{{ url_for(
+          'static',
+          filename='css/phieumuon.css'
+      ) }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="loan-page">
+
+    <!-- Giới thiệu -->
+    <div class="loan-page-description mb-4">
+        Theo dõi, tìm kiếm và quản lý
+        các phiếu mượn sách trong thư viện.
+    </div>
+
+
+    <!-- Thống kê -->
+    {% include "phieumuon/partials/statistics.html" %}
+
+
+    <!-- Bộ lọc -->
+    {% include "phieumuon/partials/filters.html" %}
+
+
+    <!-- Danh sách -->
+    <section class="card loan-panel">
+
+        <div class="card-header loan-panel-header">
+
+            <div>
+                <h5 class="mb-1">
+                    <i class="bi bi-journal-text me-2"></i>
+                    Danh sách phiếu mượn
+                </h5>
+
+                <small class="text-muted">
+                    Tìm thấy {{ pagination.total }}
+                    phiếu mượn
+                </small>
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% include "phieumuon/partials/table.html" %}
+
+        </div>
+
+
+        <div class="card-footer loan-panel-footer">
+
+            {% include "phieumuon/partials/pagination.html" %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+{{ super() }}
+
+<script src="{{ url_for(
+    'static',
+    filename='js/phieumuon.js'
+) }}" defer></script>
+
+{% endblock %}

@@ -1,0 +1,777 @@
+/* ==================================================
+   MODULE: QUẢN LÝ PHIẾU MƯỢN
+   ================================================== */
+
+.loan-page {
+    --loan-border-color: #e5e7eb;
+    --loan-muted-color: #64748b;
+    --loan-primary-color: #2563eb;
+    --loan-radius: 12px;
+
+    min-width: 0;
+}
+
+
+/* ==================================================
+   1. PAGE DESCRIPTION
+   ================================================== */
+
+.loan-page-description {
+    color: var(--loan-muted-color);
+    font-size: 0.925rem;
+}
+
+
+/* ==================================================
+   2. STATISTICS CARDS
+   ================================================== */
+
+.loan-page .loan-stat-card {
+    border: 1px solid var(--loan-border-color);
+    border-radius: var(--loan-radius);
+
+    box-shadow:
+        0 2px 8px rgba(15, 23, 42, 0.035);
+
+    transition:
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.loan-page .loan-stat-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 16px rgba(15, 23, 42, 0.07);
+}
+
+.loan-page .loan-stat-card .card-body {
+    padding: 1.25rem;
+}
+
+.loan-stat-icon {
+    width: 52px;
+    height: 52px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 1.5rem;
+}
+
+.loan-icon-primary {
+    background-color: #eff6ff;
+    color: #2563eb;
+}
+
+.loan-icon-warning {
+    background-color: #fff7ed;
+    color: #d97706;
+}
+
+.loan-icon-success {
+    background-color: #ecfdf5;
+    color: #15803d;
+}
+
+.loan-icon-danger {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.loan-stat-label {
+    color: var(--loan-muted-color);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.loan-stat-value {
+    margin-top: 2px;
+
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.loan-stat-description {
+    color: var(--loan-muted-color);
+    font-size: 0.8rem;
+}
+
+
+/* ==================================================
+   3. SHARED PANELS
+   ================================================== */
+
+.loan-page .loan-panel {
+    border: 1px solid var(--loan-border-color);
+    border-radius: var(--loan-radius);
+
+    box-shadow:
+        0 2px 8px rgba(15, 23, 42, 0.035);
+
+    min-width: 0;
+}
+
+.loan-page .loan-panel-header {
+    padding: 1.1rem 1.25rem;
+
+    background-color: var(--bs-body-bg, #fff);
+
+    border-bottom:
+        1px solid var(--loan-border-color);
+
+    border-top-left-radius: var(--loan-radius);
+    border-top-right-radius: var(--loan-radius);
+}
+
+.loan-page .loan-panel-header h5 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.loan-page .loan-panel-footer {
+    padding: 1rem 1.25rem;
+
+    background-color: var(--bs-body-bg, #fff);
+
+    border-top:
+        1px solid var(--loan-border-color);
+
+    border-bottom-left-radius: var(--loan-radius);
+    border-bottom-right-radius: var(--loan-radius);
+}
+
+
+/* ==================================================
+   4. FILTER FORM
+   ================================================== */
+
+.loan-page .form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.loan-page .form-control,
+.loan-page .form-select,
+.loan-page .input-group-text {
+    min-height: 42px;
+    font-size: 0.875rem;
+}
+
+.loan-filter-actions {
+    display: flex;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 0.75rem;
+}
+
+.loan-filter-actions .btn {
+    min-height: 40px;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+}
+
+
+/* ==================================================
+   5. LOAN TABLE
+   ================================================== */
+
+.loan-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.loan-page .loan-table {
+    min-width: 1120px;
+    font-size: 0.875rem;
+}
+
+.loan-page .loan-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    padding: 0.9rem 1rem;
+
+    border-bottom:
+        1px solid var(--loan-border-color);
+}
+
+.loan-page .loan-table tbody td {
+    padding: 1rem;
+
+    border-bottom:
+        1px solid #eef2f7;
+}
+
+.loan-page .loan-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.loan-code {
+    color: var(--loan-primary-color);
+
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.loan-person-name {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.loan-date {
+    white-space: nowrap;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.loan-page .loan-overdue-row > td:first-child {
+    box-shadow: inset 3px 0 0 #dc2626;
+}
+
+
+/* ==================================================
+   6. LOAN PROGRESS
+   ================================================== */
+
+.loan-progress-container {
+    min-width: 145px;
+}
+
+.loan-page .loan-progress {
+    height: 7px;
+
+    border-radius: 10px;
+
+    background-color: #e9ecef;
+
+    overflow: hidden;
+}
+
+.loan-page .loan-progress .progress-bar {
+    border-radius: 10px;
+}
+
+.loan-progress-detail {
+    font-size: 0.8rem;
+}
+
+.loan-overdue-warning {
+    margin-top: 4px;
+
+    color: #dc2626;
+
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+
+/* ==================================================
+   7. STATUS LABELS
+   ================================================== */
+
+.loan-status {
+    display: inline-flex;
+
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.loan-status-dot {
+    width: 7px;
+    height: 7px;
+
+    flex-shrink: 0;
+
+    background-color: currentColor;
+    border-radius: 50%;
+}
+
+.loan-status-primary {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+.loan-status-warning {
+    background-color: #fff7ed;
+    color: #b45309;
+}
+
+.loan-status-success {
+    background-color: #ecfdf5;
+    color: #15803d;
+}
+
+.loan-status-danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.loan-status-secondary {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+
+/* ==================================================
+   8. EMPTY STATE
+   ================================================== */
+
+.loan-empty-state {
+    padding: 4rem 1.5rem;
+
+    text-align: center;
+}
+
+.loan-empty-icon {
+    width: 80px;
+    height: 80px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 1.25rem;
+
+    border-radius: 50%;
+
+    background-color: #f1f5f9;
+    color: #94a3b8;
+
+    font-size: 2rem;
+}
+
+.loan-empty-state h5 {
+    font-weight: 600;
+}
+
+.loan-empty-state p {
+    max-width: 440px;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    font-size: 0.9rem;
+}
+
+
+/* ==================================================
+   9. PAGINATION
+   ================================================== */
+
+.loan-pagination-wrapper {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 1rem;
+}
+
+.loan-pagination-info {
+    color: var(--loan-muted-color);
+    font-size: 0.85rem;
+}
+
+.loan-page .pagination {
+    gap: 3px;
+}
+
+.loan-page .pagination .page-link {
+    min-width: 34px;
+    min-height: 34px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 6px;
+    margin-left: 0;
+}
+
+
+/* ==================================================
+   10. RESPONSIVE
+   ================================================== */
+
+@media (max-width: 767.98px) {
+
+    .loan-page .loan-stat-card .card-body {
+        padding: 1rem;
+    }
+
+    .loan-stat-icon {
+        width: 44px;
+        height: 44px;
+
+        font-size: 1.25rem;
+    }
+
+    .loan-stat-value {
+        font-size: 1.5rem;
+    }
+
+    .loan-filter-actions {
+        align-items: stretch;
+    }
+
+    .loan-filter-actions .btn {
+        flex: 1;
+    }
+
+    .loan-pagination-wrapper {
+        flex-direction: column;
+
+        align-items: center;
+        justify-content: center;
+
+        text-align: center;
+    }
+
+    .loan-page .loan-panel-header,
+    .loan-page .loan-panel-footer {
+        padding: 1rem;
+    }
+
+    .loan-empty-state {
+        padding: 3rem 1rem;
+    }
+
+}
+
+
+/* ==================================================
+   11. REDUCED MOTION
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .loan-page .loan-stat-card {
+        transition: none;
+    }
+
+    .loan-page .loan-stat-card:hover {
+        transform: none;
+    }
+
+}
+
+
+
+
+/* ==================================================
+   CHI TIẾT PHIẾU MƯỢN
+   ================================================== */
+
+.loan-info-list {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 12px 16px;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+.loan-info-list dt {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.loan-info-list dd {
+    margin-bottom: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.loan-detail-progress {
+    height: 12px;
+    border-radius: 10px;
+    background-color: #e9ecef;
+}
+
+.loan-detail-progress .progress-bar {
+    border-radius: 10px;
+}
+
+
+/* ==================================================
+   LẬP PHIẾU MƯỢN
+   ================================================== */
+
+.reader-information {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.loan-create-page .form-label {
+    color: #334155;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.loan-create-page .form-control,
+.loan-create-page .form-select {
+    min-height: 42px;
+    font-size: 0.9rem;
+}
+
+.loan-create-page input[readonly] {
+    background-color: #f8fafc;
+}
+
+.available-book-list {
+    max-height: 420px;
+    overflow: auto;
+}
+
+.available-book-list table {
+    min-width: 520px;
+    font-size: 0.875rem;
+}
+
+.available-book-list thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #f8fafc;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.available-book-list td,
+.available-book-list th {
+    padding: 12px;
+}
+
+.loan-selected-counter {
+    background-color: #eff6ff;
+    border-radius: 10px;
+    color: #1d4ed8;
+    padding: 16px;
+    text-align: center;
+}
+
+.selected-book-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.selected-book-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.875rem;
+}
+
+.selected-book-item:last-child {
+    border-bottom: 0;
+}
+
+.selected-book-item .flex-grow-1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.selected-book-item button {
+    flex-shrink: 0;
+}
+
+.loan-create-summary .btn {
+    min-height: 40px;
+}
+
+@media (min-width: 1200px) {
+    .loan-create-summary {
+        position: sticky;
+        top: 90px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .available-book-list {
+        max-height: 350px;
+    }
+
+    .loan-create-page .card-body {
+        padding: 14px;
+    }
+
+    .selected-book-list {
+        max-height: 300px;
+    }
+}
+
+.loan-detail-table {
+    min-width: 900px;
+    font-size: 0.875rem;
+}
+
+.loan-detail-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 14px 16px;
+}
+
+.loan-detail-table tbody td {
+    padding: 16px;
+}
+
+.loan-detail-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+
+    .loan-info-list {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .loan-info-list dd {
+        margin-bottom: 12px;
+    }
+
+    .loan-detail-page .loan-stat-card .card-body {
+        padding: 12px;
+    }
+
+    .loan-detail-page .loan-stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .loan-detail-page .loan-stat-value {
+        font-size: 1.3rem;
+    }
+
+    .loan-detail-page .loan-stat-label {
+        font-size: 0.75rem;
+    }
+}
+
+
+
+/* ==================================================
+   TRẢ SÁCH
+   ================================================== */
+
+.loan-return-page .form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #334155;
+}
+
+.loan-return-page .form-control,
+.loan-return-page .form-select {
+    min-height: 42px;
+    font-size: 0.9rem;
+}
+
+.return-book-item {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: #ffffff;
+    transition: background-color 0.15s,
+                border-color 0.15s;
+}
+
+.return-book-item:last-child {
+    margin-bottom: 0;
+}
+
+.return-book-item:hover {
+    border-color: #94a3b8;
+}
+
+.return-book-selected {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.return-book-checkbox {
+    width: 19px;
+    height: 19px;
+    cursor: pointer;
+}
+
+.return-book-title {
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.return-book-condition:disabled {
+    background-color: #f1f5f9;
+}
+
+.return-summary-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.875rem;
+}
+
+.return-summary-line strong {
+    flex-shrink: 0;
+}
+
+.return-summary-line:last-of-type {
+    border-bottom: none;
+}
+
+.loan-return-page .alert {
+    font-size: 0.875rem;
+}
+
+@media (max-width: 767.98px) {
+
+    .return-book-item {
+        padding: 12px;
+    }
+
+    .loan-return-page .card-body {
+        padding: 14px;
+    }
+
+    .return-summary-line {
+        font-size: 0.8rem;
+    }
+}

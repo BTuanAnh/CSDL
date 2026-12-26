@@ -1,0 +1,544 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sách quá hạn{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">Trang chủ</li>
+        <li class="breadcrumb-item active">
+            Sách quá hạn
+        </li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block page_title %}
+Quản lý sách quá hạn
+{% endblock %}
+
+{% block extra_css %}
+{{ super() }}
+<link rel="stylesheet"
+      href="{{ url_for(
+          'static',
+          filename='css/reporting.css'
+      ) }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="report-page">
+
+    <!-- THỐNG KÊ NHANH -->
+    <div class="row g-3 mb-4">
+
+        {% for label, value, icon, color in [
+            (
+                'Sách đang quá hạn',
+                stats.SoCuonQuaHan,
+                'bi-clock-history',
+                'danger'
+            ),
+            (
+                'Lượt đã trả trễ hạn',
+                stats.SoLuotDaTraTre,
+                'bi-calendar-x',
+                'warning'
+            ),
+            (
+                'Phiếu đang quá hạn',
+                stats.SoPhieuQuaHan,
+                'bi-journal-x',
+                'danger'
+            ),
+            (
+                'Độc giả đang quá hạn',
+                stats.SoDocGiaQuaHan,
+                'bi-person-exclamation',
+                'danger'
+            )
+        ] %}
+
+        <div class="col-6 col-xl-3">
+
+            <div class="report-stat-card">
+
+                <div class="report-stat-icon report-{{ color }}">
+                    <i class="bi {{ icon }}"></i>
+                </div>
+
+                <div>
+                    <div class="report-stat-label">
+                        {{ label }}
+                    </div>
+                    <div class="report-stat-value text-{{ color }}">
+                        {{ value }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- BỘ LỌC -->
+    <div class="card report-panel mb-4">
+
+        <div class="card-body">
+
+            <form method="GET"
+                  action="{{ url_for('quahan.index') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-lg-6">
+
+                        <label class="form-label">
+                            Tìm kiếm
+                        </label>
+
+                        <input type="search"
+                               name="q"
+                               class="form-control"
+                               maxlength="255"
+                               value="{{ filters.q }}"
+                               placeholder="Mã phiếu, độc giả, tên sách, số điện thoại...">
+
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Mã phiếu
+                        </label>
+
+                        <input type="text"
+                               name="ma_phieu"
+                               maxlength="10"
+                               class="form-control"
+                               value="{{ filters.ma_phieu }}"
+                               placeholder="VD: PM003">
+
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Mã độc giả
+                        </label>
+
+                        <input type="text"
+                               name="ma_doc_gia"
+                               maxlength="10"
+                               class="form-control"
+                               value="{{ filters.ma_doc_gia }}"
+                               placeholder="VD: DG001">
+
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Hạn trả từ ngày
+                        </label>
+
+                        <input type="date"
+                               name="tu_ngay"
+                               class="form-control"
+                               value="{{ filters.tu_ngay }}">
+
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Số ngày quá hạn tối thiểu
+                        </label>
+
+                        <input type="number"
+                               name="min_days"
+                               class="form-control"
+                               min="1"
+                               max="365000"
+                               value="{{ filters.min_days }}"
+                               required>
+
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+
+                        <label class="form-label">
+                            Trạng thái quá hạn
+                        </label>
+
+                        <select name="trang_thai"
+                                class="form-select">
+
+                            {% for value, label in [
+                                ('DangQuaHan', 'Đang quá hạn'),
+                                ('DaTraTre', 'Đã trả trễ hạn'),
+                                ('TatCa', 'Tất cả')
+                            ] %}
+
+                            <option value="{{ value }}"
+                                {% if filters.trang_thai == value %}
+                                    selected
+                                {% endif %}>
+                                {{ label }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-6 col-lg-2">
+
+                        <label class="form-label">
+                            Hiển thị
+                        </label>
+
+                        <select name="per_page"
+                                class="form-select">
+
+                            {% for size in [10, 20, 50] %}
+
+                            <option value="{{ size }}"
+                                {% if filters.per_page == size %}
+                                    selected
+                                {% endif %}>
+
+                                {{ size }} dòng
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-12 col-lg-4
+                                d-flex align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-search me-1"></i>
+                            Tìm kiếm
+
+                        </button>
+
+                        <a href="{{ url_for('quahan.index') }}"
+                           class="btn btn-outline-secondary">
+
+                            Đặt lại
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- DANH SÁCH -->
+    <div class="card report-panel">
+
+        <div class="card-header report-panel-header">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Danh sách sách quá hạn
+                </h5>
+
+                <span class="text-muted small">
+                    {{ pagination.total }} kết quả
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover
+                          align-middle report-table mb-0">
+
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã phiếu</th>
+                        <th>Độc giả</th>
+                        <th>Cuốn sách</th>
+                        <th>Hạn trả</th>
+                        <th>Ngày trả</th>
+                        <th>Số ngày trễ</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for book in books %}
+
+                    <tr>
+
+                        <td>
+                            {{ pagination.start + loop.index0 }}
+                        </td>
+
+                        <td>
+
+                            <a href="{{ url_for(
+                                'phieumuon.detail',
+                                ma_phieu=book.MaPhieu
+                            ) }}"
+                               class="fw-semibold text-decoration-none">
+
+                                {{ book.MaPhieu }}
+
+                            </a>
+
+                        </td>
+
+                        <td>
+
+                            <div class="fw-semibold">
+                                {{ book.HoTen }}
+                            </div>
+
+                            <small class="text-muted">
+                                {{ book.MaDocGia }}
+                            </small>
+
+                            <div class="small text-muted">
+                                {{ book.SoDienThoai or '—' }}
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="fw-semibold">
+                                {{ book.TenSach }}
+                            </div>
+
+                            <small class="text-muted">
+                                {{ book.MaCuonSach }}
+                            </small>
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            {{ book.HanTra.strftime('%d/%m/%Y') }}
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            {% if book.NgayTra %}
+                                {{ book.NgayTra.strftime('%d/%m/%Y') }}
+                            {% else %}
+                                <span class="text-muted">Chưa trả</span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <span class="overdue-days
+                                {% if book.SoNgayQuaHan >= 30 %}
+                                    overdue-severe
+                                {% elif book.SoNgayQuaHan >= 7 %}
+                                    overdue-medium
+                                {% else %}
+                                    overdue-low
+                                {% endif %}">
+
+                                {{ book.SoNgayQuaHan }} ngày
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if book.TrangThai == 'DangQuaHan' %}
+                                <span class="badge bg-danger">
+                                    Đang quá hạn
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">
+                                    Đã trả trễ hạn
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex gap-2">
+
+                                <a href="{{ url_for(
+                                    'phieumuon.detail',
+                                    ma_phieu=book.MaPhieu
+                                ) }}"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Chi tiết phiếu">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                {% if book.TrangThai == 'DangQuaHan' %}
+                                    <a href="{{ url_for(
+                                        'phieumuon.return_books',
+                                        ma_phieu=book.MaPhieu
+                                    ) }}"
+                                       class="btn btn-sm btn-outline-primary
+                                              text-nowrap">
+                                        Trả sách
+                                    </a>
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="9"
+                            class="text-center py-5 text-muted">
+
+                            <i class="bi bi-journal-check fs-1"></i>
+
+                            <h6 class="mt-3">
+                                Không có sách quá hạn phù hợp
+                            </h6>
+
+                            <small>
+                                Hãy thử thay đổi bộ lọc.
+                            </small>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PHÂN TRANG -->
+        <div class="card-footer bg-white">
+
+            <div class="d-flex align-items-center
+                        justify-content-between
+                        flex-wrap gap-3">
+
+                <small class="text-muted">
+
+                    Hiển thị {{ pagination.start }}
+                    – {{ pagination.end }}
+                    / {{ pagination.total }} kết quả
+
+                </small>
+
+                {% if pagination.total_pages > 1 %}
+
+                {% macro page_url(page) -%}
+
+                    {{ url_for(
+                        'quahan.index',
+                        q=filters.q,
+                        ma_phieu=filters.ma_phieu,
+                        ma_doc_gia=filters.ma_doc_gia,
+                        tu_ngay=filters.tu_ngay,
+                        min_days=filters.min_days,
+                        trang_thai=filters.trang_thai,
+                        per_page=filters.per_page,
+                        page=page
+                    ) }}
+
+                {%- endmacro %}
+
+                <nav aria-label="Phân trang sách quá hạn">
+
+                    <ul class="pagination pagination-sm mb-0">
+
+                        {% if pagination.has_prev %}
+
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="{{ page_url(pagination.page - 1) }}">
+                                &laquo;
+                            </a>
+                        </li>
+
+                        {% endif %}
+
+                        {% for page in pagination.pages %}
+
+                        <li class="page-item
+                            {{ 'active' if page == pagination.page else '' }}">
+
+                            <a class="page-link"
+                               href="{{ page_url(page) }}">
+
+                                {{ page }}
+
+                            </a>
+
+                        </li>
+
+                        {% endfor %}
+
+                        {% if pagination.has_next %}
+
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="{{ page_url(pagination.page + 1) }}">
+                                &raquo;
+                            </a>
+                        </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </nav>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

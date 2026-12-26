@@ -1,0 +1,101 @@
+{% set stat_cards = [
+    {
+        "label": "Tổng số phiếu",
+        "value": stats.TongSoPhieu,
+        "icon": "bi-journal-text",
+        "theme": "primary",
+        "description": "Toàn bộ phiếu mượn"
+    },
+    {
+        "label": "Chưa hoàn tất",
+        "value": stats.SoPhieuChuaHoanTat,
+        "icon": "bi-book",
+        "theme": "warning",
+        "description": "Phiếu còn sách chưa trả"
+    },
+    {
+        "label": "Đã trả",
+        "value": stats.SoPhieuDaTra,
+        "icon": "bi-check-circle",
+        "theme": "success",
+        "description": "Đã trả toàn bộ sách"
+    },
+    {
+        "label": "Quá hạn",
+        "value": stats.SoPhieuQuaHan,
+        "icon": "bi-clock-history",
+        "theme": "danger",
+        "description": "Phiếu có sách quá hạn"
+    }
+] %}
+
+
+<section class="mb-4"
+         aria-label="Thống kê phiếu mượn">
+
+    <div class="row g-3">
+
+        {% for item in stat_cards %}
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="card loan-stat-card h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="loan-stat-icon
+                                    loan-icon-{{ item.theme }}">
+
+                            <i class="bi {{ item.icon }}"
+                               aria-hidden="true"></i>
+
+                        </div>
+
+
+                        <div class="flex-grow-1">
+
+                            <div class="loan-stat-label">
+                                {{ item.label }}
+                            </div>
+
+                            <div class="loan-stat-value
+                                        text-{{ item.theme }}">
+
+                                {{ item.value }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="loan-stat-description mt-3">
+
+                        {{ item.description }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="small text-muted mt-2">
+
+        <i class="bi bi-info-circle me-1"></i>
+
+        Thống kê trên toàn bộ phiếu mượn,
+        không phụ thuộc bộ lọc danh sách.
+
+    </div>
+
+</section>

@@ -1,0 +1,578 @@
+{% extends "base.html" %}
+
+{% block title %}Lập phiếu mượn{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">Trang chủ</li>
+        <li class="breadcrumb-item">
+            <a href="{{ url_for('phieumuon.index') }}">Quản lý mượn sách</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            Lập phiếu mượn
+        </li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block page_title %}Lập phiếu mượn{% endblock %}
+
+{% block page_actions %}
+<a href="{{ url_for('phieumuon.index') }}"
+   class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>
+    Danh sách
+</a>
+{% endblock %}
+
+{% block extra_css %}
+{{ super() }}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/phieumuon.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="loan-page loan-create-page">
+    <form method="POST"
+          action="{{ url_for('phieumuon.create') }}"
+          id="loanCreateForm">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="row g-4">
+            <div class="col-12 col-xl-8">
+                <section class="card loan-panel mb-4">
+                    <div class="card-header loan-panel-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-person me-2"></i>
+                            1. Thông tin độc giả
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <label for="readerSearch" class="form-label">
+                            Tìm kiếm độc giả
+                        </label>
+                        <input type="search"
+                               id="readerSearch"
+                               class="form-control mb-3"
+                               placeholder="Mã, họ tên, số điện thoại...">
+
+                        <label for="readerSelect" class="form-label">
+                            Độc giả <span class="text-danger">*</span>
+                        </label>
+                        <select name="ma_doc_gia"
+                                id="readerSelect"
+                                class="form-select"
+                                required>
+                            <option value="">-- Chọn độc giả --</option>
+                            {% for reader in readers %}
+                            <option value="{{ reader.MaDocGia }}"
+                                    data-phone="{{ reader.SoDienThoai or '' }}"
+                                    data-borrowed="{{ reader.SoSachDangMuon }}"
+                                    data-overdue="{{ reader.SoSachQuaHan }}"
+                                    {% if values.ma_doc_gia == reader.MaDocGia %}
+                                        selected
+                                    {% endif %}>
+                                {{ reader.MaDocGia }} - {{ reader.HoTen }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <div id="readerInformation"
+                             class="reader-information mt-3 d-none"
+                             aria-live="polite">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-4">
+                                    <small class="text-muted">Điện thoại</small>
+                                    <div id="readerPhone"
+                                         class="fw-semibold">—</div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <small class="text-muted">Sách đang mượn</small>
+                                    <div id="readerBorrowed"
+                                         class="fs-5 fw-semibold text-primary">0</div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <small class="text-muted">Sách quá hạn</small>
+                                    <div id="readerOverdue"
+                                         class="fs-5 fw-semibold text-danger">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="readerWarning"
+                             class="alert alert-warning mt-3 mb-0 d-none">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            Độc giả đang có sách quá hạn. Vẫn có thể lập phiếu mới.
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card loan-panel mb-4">
+                    <div class="card-header loan-panel-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-calendar-event me-2"></i>
+                            2. Thông tin mượn sách
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Nhân viên lập phiếu</label>
+                                <input type="text"
+                                       class="form-control"
+                                       value="{{ employee.MaNhanVien }} - {{ employee.HoTen }}"
+                                       readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="borrowDate" class="form-label">
+                                    Ngày mượn <span class="text-danger">*</span>
+                                </label>
+                                <input type="date"
+                                       name="ngay_muon"
+                                       id="borrowDate"
+                                       class="form-control"
+                                       value="{{ values.ngay_muon }}"
+                                       max="{{ today.isoformat() }}"
+                                       required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="dueDate" class="form-label">
+                                    Hạn trả <span class="text-danger">*</span>
+                                </label>
+                                <input type="date"
+                                       name="han_tra"
+                                       id="dueDate"
+                                       class="form-control"
+                                       value="{{ values.han_tra }}"
+                                       min="{{ values.ngay_muon }}"
+                                       required>
+                            </div>
+                            <div class="col-12 d-flex align-items-center
+                                        justify-content-between flex-wrap gap-2">
+                                <small class="text-muted">
+                                    Thời hạn mượn:
+                                    <strong id="loanDuration">14 ngày</strong>
+                                </small>
+                                <button type="button"
+                                        id="defaultDueDate"
+                                        class="btn btn-sm btn-outline-primary">
+                                    Mặc định 14 ngày
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card loan-panel">
+                    <div class="card-header loan-panel-header">
+                        <h5 class="mb-1">
+                            <i class="bi bi-book me-2"></i>
+                            3. Lựa chọn sách
+                        </h5>
+                        <small class="text-muted">
+                            Chỉ hiển thị các cuốn sách có sẵn
+                        </small>
+                    </div>
+                    <div class="card-body">
+                        <label for="bookSearch" class="visually-hidden">
+                            Tìm kiếm sách
+                        </label>
+                        <input type="search"
+                               id="bookSearch"
+                               class="form-control mb-3"
+                               placeholder="Tìm mã cuốn, tên sách, thể loại...">
+                        <div class="d-flex justify-content-between mb-3">
+                            <small class="text-muted">
+                                Tìm thấy <strong id="visibleBookCount">0</strong> cuốn
+                            </small>
+                            <small class="text-success">
+                                Có sẵn: {{ available_books|length }}
+                            </small>
+                        </div>
+                        <div class="table-responsive available-book-list">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Mã cuốn</th>
+                                        <th scope="col">Tên sách</th>
+                                        <th scope="col">Thể loại</th>
+                                        <th scope="col" class="text-center">Chọn</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="availableBookBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="bookEmptyState"
+                             class="text-center py-4 text-muted d-none">
+                            <i class="bi bi-search fs-3"></i>
+                            <p class="mb-0 mt-2">Không tìm thấy cuốn sách phù hợp.</p>
+                        </div>
+                        <noscript>
+                            <div class="alert alert-warning mt-3 mb-0">
+                                Cần bật JavaScript để tìm và chọn sách.
+                            </div>
+                        </noscript>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12 col-xl-4">
+                <aside class="loan-create-summary">
+                    <section class="card loan-panel">
+                        <div class="card-header loan-panel-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-list-check me-2"></i>
+                                4. Sách đã chọn
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="loan-selected-counter mb-3">
+                                <small>Tổng số cuốn đã chọn</small>
+                                <div id="selectedBookCount"
+                                     class="fs-2 fw-bold">0</div>
+                            </div>
+                            <div id="selectedEmptyState"
+                                 class="text-center text-muted py-4">
+                                <i class="bi bi-journal-plus fs-2"></i>
+                                <p class="mt-2 mb-0">
+                                    Chưa có cuốn sách nào được chọn.
+                                </p>
+                            </div>
+                            <div id="selectedBookList"
+                                 class="selected-book-list"></div>
+                            <div id="selectedBookInputs"></div>
+                            <div id="formError"
+                                 class="alert alert-danger mt-3 d-none"
+                                 role="alert"></div>
+                            <hr>
+                            <div class="d-grid gap-2">
+                                <button type="submit"
+                                        id="submitLoan"
+                                        class="btn btn-primary"
+                                        disabled>
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Lập phiếu mượn
+                                </button>
+                                <button type="button"
+                                        id="clearBooks"
+                                        class="btn btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>
+                                    Bỏ chọn tất cả sách
+                                </button>
+                                <a href="{{ url_for('phieumuon.index') }}"
+                                   class="btn btn-outline-secondary">
+                                    Hủy bỏ
+                                </a>
+                            </div>
+                            <small class="text-muted d-block mt-3">
+                                Mã phiếu và mã chi tiết được sinh tự động.
+                            </small>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script type="application/json" id="availableBooksData">
+    {{ available_books|tojson }}
+</script>
+<script type="application/json" id="initialSelectedData">
+    {{ values.selected_books|tojson }}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("loanCreateForm");
+    const readerSelect = document.getElementById("readerSelect");
+    const readerSearch = document.getElementById("readerSearch");
+    const borrowDate = document.getElementById("borrowDate");
+    const dueDate = document.getElementById("dueDate");
+    const bookSearch = document.getElementById("bookSearch");
+    const bookBody = document.getElementById("availableBookBody");
+    const selectedList = document.getElementById("selectedBookList");
+    const selectedInputs = document.getElementById("selectedBookInputs");
+    const submitButton = document.getElementById("submitLoan");
+    const formError = document.getElementById("formError");
+    const books = JSON.parse(
+        document.getElementById("availableBooksData").textContent
+    );
+    const initialSelected = JSON.parse(
+        document.getElementById("initialSelectedData").textContent
+    );
+    const bookMap = new Map(books.map(book => [book.MaCuonSach, book]));
+    const selected = new Set(
+        initialSelected.filter(code => bookMap.has(code))
+    );
+    let submitting = false;
+
+    function normalizeText(value) {
+        return String(value || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .trim();
+    }
+
+    readerSearch.addEventListener("input", function () {
+        const keyword = normalizeText(this.value);
+        Array.from(readerSelect.options).forEach(option => {
+            if (!option.value) return;
+            const text = normalizeText(
+                option.text + " " + (option.dataset.phone || "")
+            );
+            const visible = text.includes(keyword) || option.selected;
+            option.hidden = !visible;
+            option.disabled = !visible;
+        });
+    });
+
+    function updateReaderInformation() {
+        const option = readerSelect.options[readerSelect.selectedIndex];
+        const information = document.getElementById("readerInformation");
+        const warning = document.getElementById("readerWarning");
+        if (!option || !option.value) {
+            information.classList.add("d-none");
+            warning.classList.add("d-none");
+            updateSubmitState();
+            return;
+        }
+
+        const overdue = Number(option.dataset.overdue || 0);
+        document.getElementById("readerPhone").textContent =
+            option.dataset.phone || "—";
+        document.getElementById("readerBorrowed").textContent =
+            Number(option.dataset.borrowed || 0);
+        document.getElementById("readerOverdue").textContent = overdue;
+        information.classList.remove("d-none");
+        warning.classList.toggle("d-none", overdue === 0);
+        updateSubmitState();
+    }
+
+    readerSelect.addEventListener("change", updateReaderInformation);
+
+    function setDefaultDueDate() {
+        if (!borrowDate.value) return;
+        const value = new Date(borrowDate.value + "T00:00:00Z");
+        if (Number.isNaN(value.getTime())) return;
+        value.setUTCDate(value.getUTCDate() + 14);
+        dueDate.value = value.toISOString().slice(0, 10);
+        updateDuration();
+    }
+
+    function updateDuration() {
+        dueDate.min = borrowDate.value;
+        const label = document.getElementById("loanDuration");
+        if (!borrowDate.value || !dueDate.value) {
+            label.textContent = "—";
+            updateSubmitState();
+            return;
+        }
+        const start = new Date(borrowDate.value + "T00:00:00Z");
+        const end = new Date(dueDate.value + "T00:00:00Z");
+        const days = Math.round((end - start) / 86400000);
+        label.textContent = days >= 0 ? `${days} ngày` : "Không hợp lệ";
+        label.classList.toggle("text-danger", days < 0);
+        updateSubmitState();
+    }
+
+    borrowDate.addEventListener("change", setDefaultDueDate);
+    dueDate.addEventListener("change", updateDuration);
+    document.getElementById("defaultDueDate").addEventListener(
+        "click",
+        setDefaultDueDate
+    );
+
+    function createCell(text, className) {
+        const cell = document.createElement("td");
+        cell.textContent = text || "—";
+        if (className) cell.className = className;
+        return cell;
+    }
+
+    function renderAvailableBooks() {
+        const keyword = normalizeText(bookSearch.value);
+        const filtered = books.filter(book => normalizeText([
+            book.MaCuonSach,
+            book.MaSach,
+            book.TenSach,
+            book.TenTheLoai
+        ].join(" ")).includes(keyword));
+
+        bookBody.replaceChildren();
+        document.getElementById("visibleBookCount").textContent =
+            filtered.length;
+        document.getElementById("bookEmptyState").classList.toggle(
+            "d-none",
+            filtered.length > 0
+        );
+
+        filtered.forEach(book => {
+            const row = document.createElement("tr");
+            const isSelected = selected.has(book.MaCuonSach);
+            if (isSelected) row.classList.add("table-success");
+            row.appendChild(createCell(book.MaCuonSach, "loan-code"));
+            row.appendChild(createCell(book.TenSach, "fw-semibold"));
+            row.appendChild(createCell(book.TenTheLoai));
+
+            const actionCell = document.createElement("td");
+            actionCell.className = "text-center";
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = isSelected
+                ? "btn btn-sm btn-success"
+                : "btn btn-sm btn-outline-primary";
+            button.textContent = isSelected ? "Đã chọn" : "+ Chọn";
+            button.disabled = isSelected;
+            button.addEventListener("click", function () {
+                selected.add(book.MaCuonSach);
+                renderAvailableBooks();
+                renderSelectedBooks();
+            });
+            actionCell.appendChild(button);
+            row.appendChild(actionCell);
+            bookBody.appendChild(row);
+        });
+    }
+
+    bookSearch.addEventListener("input", renderAvailableBooks);
+
+    function renderSelectedBooks() {
+        selectedList.replaceChildren();
+        selectedInputs.replaceChildren();
+        document.getElementById("selectedBookCount").textContent =
+            selected.size;
+        document.getElementById("selectedEmptyState").classList.toggle(
+            "d-none",
+            selected.size > 0
+        );
+
+        selected.forEach(code => {
+            const book = bookMap.get(code);
+            if (!book) return;
+
+            const item = document.createElement("div");
+            item.className = "selected-book-item";
+            const info = document.createElement("div");
+            info.className = "flex-grow-1";
+            const name = document.createElement("div");
+            name.className = "fw-semibold";
+            name.textContent = book.TenSach;
+            const meta = document.createElement("small");
+            meta.className = "text-muted";
+            meta.textContent = `${book.MaCuonSach} · ${book.TenTheLoai}`;
+            info.appendChild(name);
+            info.appendChild(meta);
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "btn btn-sm btn-outline-danger";
+            removeButton.textContent = "×";
+            removeButton.setAttribute(
+                "aria-label",
+                `Bỏ chọn ${book.MaCuonSach}`
+            );
+            removeButton.addEventListener("click", function () {
+                selected.delete(code);
+                renderAvailableBooks();
+                renderSelectedBooks();
+            });
+            item.appendChild(info);
+            item.appendChild(removeButton);
+            selectedList.appendChild(item);
+
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "ma_cuon_sach";
+            input.value = code;
+            selectedInputs.appendChild(input);
+        });
+
+        updateSubmitState();
+    }
+
+    document.getElementById("clearBooks").addEventListener(
+        "click",
+        function () {
+            selected.clear();
+            renderAvailableBooks();
+            renderSelectedBooks();
+        }
+    );
+
+    function updateSubmitState() {
+        const validDates = borrowDate.value
+            && dueDate.value
+            && borrowDate.value <= borrowDate.max
+            && dueDate.value >= borrowDate.value;
+        submitButton.disabled = submitting
+            || !readerSelect.value
+            || !validDates
+            || selected.size === 0;
+    }
+
+    form.addEventListener("input", updateSubmitState);
+    form.addEventListener("submit", function (event) {
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+
+        formError.classList.add("d-none");
+        let message = "";
+        if (!readerSelect.value) {
+            message = "Vui lòng chọn độc giả.";
+        } else if (selected.size === 0) {
+            message = "Vui lòng chọn ít nhất một cuốn sách.";
+        } else if (!borrowDate.value || !dueDate.value) {
+            message = "Vui lòng nhập đầy đủ ngày mượn và hạn trả.";
+        } else if (borrowDate.value > borrowDate.max) {
+            message = "Ngày mượn không được ở tương lai.";
+        } else if (dueDate.value < borrowDate.value) {
+            message = "Hạn trả không được trước ngày mượn.";
+        }
+
+        if (message) {
+            event.preventDefault();
+            formError.textContent = message;
+            formError.classList.remove("d-none");
+            return;
+        }
+
+        if (!window.confirm(
+            `Xác nhận lập phiếu mượn ${selected.size} cuốn sách?`
+        )) {
+            event.preventDefault();
+            return;
+        }
+
+        submitting = true;
+        submitButton.disabled = true;
+        submitButton.textContent = "Đang lập phiếu mượn...";
+    });
+
+    window.addEventListener("pageshow", function (event) {
+        if (!event.persisted) return;
+        submitting = false;
+        submitButton.textContent = "Lập phiếu mượn";
+        updateSubmitState();
+    });
+
+    updateReaderInformation();
+    updateDuration();
+    renderAvailableBooks();
+    renderSelectedBooks();
+
+    if (initialSelected.length !== selected.size) {
+        formError.textContent =
+            "Một số cuốn sách đã chọn không còn có sẵn. " +
+            "Vui lòng kiểm tra lại danh sách.";
+        formError.classList.remove("d-none");
+    }
+});
+</script>
+{% endblock %}

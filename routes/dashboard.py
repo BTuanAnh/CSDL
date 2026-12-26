@@ -8,6 +8,7 @@ from flask import (
 import mysql.connector
 
 from database import get_db_connection
+from utils.reporting import load_overview_statistics
 
 
 # =====================================
@@ -76,6 +77,48 @@ def get_overview(cursor):
     )
 
     return stats
+
+
+def get_dashboard_statistics():
+    """
+    Ánh xạ kết quả SP_ThongKeTongQuan
+    sang tên thống kê đang dùng trong dashboard.html.
+    """
+    overview = load_overview_statistics()
+
+    dang_muon = int(
+        overview.get("SoCuonDangMuon", 0) or 0
+    )
+    co_san = int(
+        overview.get("SoCuonCoSan", 0) or 0
+    )
+    hu_hong = int(
+        overview.get("SoCuonHuHong", 0) or 0
+    )
+    bi_mat = int(
+        overview.get("SoCuonBiMat", 0) or 0
+    )
+    khac = int(
+        overview.get("SoCuonKhac", 0) or 0
+    )
+
+    return {
+        "TongDauSach": int(
+            overview.get("TongSoDauSach", 0) or 0
+        ),
+        "TongCuonSach": int(
+            overview.get("TongSoCuonSach", 0) or 0
+        ),
+        "TongDocGia": int(
+            overview.get("TongSoDocGia", 0) or 0
+        ),
+        "DangMuon": dang_muon,
+        "CoSan": co_san,
+        "QuaHan": int(
+            overview.get("SoCuonQuaHan", 0) or 0
+        ),
+        "KhongKhaDung": hu_hong + bi_mat + khac
+    }
 
 
 # =====================================
@@ -291,8 +334,9 @@ def index():
             dictionary=True
         )
 
-        # Thực hiện các truy vấn thống kê
-        stats = get_overview(cursor)
+        # Thống kê tổng quan đồng bộ bằng
+        # SP_ThongKeTongQuan.
+        stats = get_dashboard_statistics()
 
         top_books = get_top_books(cursor)
 

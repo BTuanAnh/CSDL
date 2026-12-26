@@ -1,0 +1,337 @@
+{% if phieu_muon_list %}
+
+<div class="table-responsive loan-table-wrapper">
+
+    <table class="table table-hover
+                  align-middle mb-0 loan-table">
+
+        <thead>
+
+            <tr>
+
+                <th scope="col">STT</th>
+
+                <th scope="col">Mã phiếu</th>
+
+                <th scope="col">Độc giả</th>
+
+                <th scope="col">Nhân viên</th>
+
+                <th scope="col">Ngày mượn</th>
+
+                <th scope="col">Hạn trả</th>
+
+                <th scope="col">Tiến độ trả sách</th>
+
+                <th scope="col">Trạng thái</th>
+
+                <th scope="col" class="text-center">
+                    Thao tác
+                </th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            {% for loan in phieu_muon_list %}
+
+            {% set progress = (
+                loan.SoCuonDaTra * 100
+                / loan.TongSoCuon
+            ) | round(0) | int
+            if loan.TongSoCuon > 0 else 0 %}
+
+
+            <tr class="{% if loan.TrangThaiPhieu == 'QuaHan' %}
+                           loan-overdue-row
+                       {% endif %}">
+
+
+                <!-- STT -->
+                <td class="text-muted">
+
+                    {{ pagination.start_item
+                       + loop.index0 }}
+
+                </td>
+
+
+                <!-- Mã phiếu -->
+                <td>
+
+                    <a href="{{ url_for(
+                           'phieumuon.detail',
+                           ma_phieu=loan.MaPhieu
+                       ) }}" class="loan-code text-decoration-none">
+                    
+                        {{ loan.MaPhieu }}
+                    
+                    </a>
+
+                </td>
+
+
+                <!-- Độc giả -->
+                <td>
+
+                    <div class="loan-person-name">
+
+                        {{ loan.TenDocGia }}
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        {{ loan.MaDocGia }}
+
+                    </small>
+
+                </td>
+
+
+                <!-- Nhân viên -->
+                <td>
+
+                    <div class="loan-person-name">
+
+                        {{ loan.TenNhanVien }}
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        {{ loan.MaNhanVien }}
+
+                    </small>
+
+                </td>
+
+
+                <!-- Ngày mượn -->
+                <td class="loan-date">
+
+                    {{ loan.NgayMuon.strftime(
+                        '%d/%m/%Y'
+                    ) }}
+
+                </td>
+
+
+                <!-- Hạn trả -->
+                <td class="loan-date">
+
+                    <span class="{% if loan.TrangThaiPhieu == 'QuaHan' %}
+                                     text-danger fw-semibold
+                                 {% endif %}">
+
+                        {{ loan.HanTra.strftime(
+                            '%d/%m/%Y'
+                        ) }}
+
+                    </span>
+
+                </td>
+
+
+                <!-- Tiến độ trả sách -->
+                <td>
+
+                    <div class="loan-progress-container">
+
+                        <div class="d-flex
+                                    justify-content-between
+                                    align-items-center
+                                    mb-1">
+
+                            <small class="fw-semibold">
+
+                                {{ loan.SoCuonDaTra }}
+                                /
+                                {{ loan.TongSoCuon }} cuốn
+
+                            </small>
+
+                            <small class="text-muted">
+
+                                {{ progress }}%
+
+                            </small>
+
+                        </div>
+
+
+                        <div class="progress loan-progress"
+                             role="progressbar"
+                             aria-label="Tiến độ trả sách phiếu {{ loan.MaPhieu }}"
+                             aria-valuenow="{{ progress }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="progress-bar bg-success"
+                                 style="width: {{ progress }}%">
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="loan-progress-detail mt-1">
+
+                            {% if loan.SoCuonChuaTra > 0 %}
+
+                            <small class="text-muted">
+
+                                Còn {{ loan.SoCuonChuaTra }}
+                                cuốn chưa trả
+
+                            </small>
+
+                            {% else %}
+
+                            <small class="text-muted">
+
+                                {% if loan.TongSoCuon > 0 %}
+
+                                    Đã trả toàn bộ
+
+                                {% else %}
+
+                                    Chưa có chi tiết
+
+                                {% endif %}
+
+                            </small>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        {% if loan.SoCuonQuaHan > 0 %}
+
+                        <div class="loan-overdue-warning">
+
+                            <i class="bi bi-exclamation-circle me-1"></i>
+
+                            {{ loan.SoCuonQuaHan }}
+                            cuốn quá hạn
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </td>
+
+
+                <!-- Trạng thái -->
+                <td>
+
+                    {% set status_class = status_classes.get(
+                        loan.TrangThaiPhieu,
+                        'secondary'
+                    ) %}
+
+
+                    <span class="loan-status
+                                 loan-status-{{ status_class }}">
+
+                        <span class="loan-status-dot"
+                              aria-hidden="true">
+                        </span>
+
+                        {{ status_labels.get(
+                            loan.TrangThaiPhieu,
+                            'Không xác định'
+                        ) }}
+
+                    </span>
+
+                </td>
+
+
+                <!-- Thao tác -->
+                <td class="text-center">
+
+                    <a href="{{ url_for(
+                           'phieumuon.detail',
+                           ma_phieu=loan.MaPhieu
+                       ) }}" class="btn btn-sm btn-outline-primary" title="Xem chi tiết"
+                        aria-label="Xem chi tiết phiếu {{ loan.MaPhieu }}">
+                    
+                        <i class="bi bi-eye"></i>
+                    
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+{% else %}
+
+
+<!-- Empty State -->
+<div class="loan-empty-state">
+
+    <div class="loan-empty-icon">
+
+        <i class="bi bi-journal-x"></i>
+
+    </div>
+
+
+    {% if filters.q
+          or filters.trang_thai
+          or filters.tu_ngay
+          or filters.den_ngay %}
+
+    <h5>Không tìm thấy phiếu mượn</h5>
+
+    <p class="text-muted">
+
+        Không có phiếu mượn nào phù hợp
+        với điều kiện tìm kiếm hiện tại.
+
+        Vui lòng thay đổi từ khóa hoặc bộ lọc.
+
+    </p>
+
+    <a href="{{ url_for('phieumuon.index') }}"
+       class="btn btn-outline-primary">
+
+        <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+        Xóa bộ lọc
+
+    </a>
+
+    {% else %}
+
+    <h5>Chưa có phiếu mượn</h5>
+
+    <p class="text-muted">
+
+        Danh sách phiếu mượn của thư viện
+        hiện đang trống.
+
+    </p>
+
+    {% endif %}
+
+</div>
+
+
+{% endif %}

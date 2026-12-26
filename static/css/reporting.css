@@ -1,0 +1,228 @@
+/* ==================================================
+   MODULE SÁCH QUÁ HẠN VÀ THỐNG KÊ
+   ================================================== */
+
+.report-page {
+    color: #334155;
+}
+
+.report-panel {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    overflow: hidden;
+}
+
+.report-panel-header {
+    background-color: #ffffff;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.report-panel-header h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.report-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    height: 100%;
+    min-height: 105px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.report-stat-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.report-primary {
+    background-color: #eff6ff;
+    color: #2563eb;
+}
+
+.report-success {
+    background-color: #f0fdf4;
+    color: #16a34a;
+}
+
+.report-warning {
+    background-color: #fffbeb;
+    color: #d97706;
+}
+
+.report-danger {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.report-stat-label {
+    color: #64748b;
+    font-size: 0.82rem;
+    margin-bottom: 4px;
+}
+
+.report-stat-value {
+    font-size: 1.65rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+}
+
+.report-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.report-section-heading h5 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.report-page .form-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.report-page .form-control,
+.report-page .form-select {
+    min-height: 40px;
+    font-size: 0.875rem;
+}
+
+.report-table {
+    font-size: 0.875rem;
+}
+
+.report-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.report-table td,
+.report-table th {
+    padding: 13px 16px;
+    vertical-align: middle;
+}
+
+.report-table-scroll {
+    max-height: 450px;
+    overflow: auto;
+}
+
+.report-table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.overdue-days {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.overdue-low {
+    color: #b45309;
+    background-color: #fffbeb;
+}
+
+.overdue-medium {
+    color: #c2410c;
+    background-color: #fff7ed;
+}
+
+.overdue-severe {
+    color: #b91c1c;
+    background-color: #fef2f2;
+}
+
+.report-chart {
+    position: relative;
+    height: 320px;
+    width: 100%;
+}
+
+.report-chart-wide {
+    height: 370px;
+}
+
+.report-chart-small {
+    height: 275px;
+}
+
+.report-chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #64748b;
+    font-size: 0.875rem;
+    text-align: center;
+    padding: 20px;
+}
+
+@media (max-width: 767.98px) {
+
+    .report-stat-card {
+        padding: 14px;
+        gap: 10px;
+        min-height: 95px;
+    }
+
+    .report-stat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+
+    .report-stat-value {
+        font-size: 1.4rem;
+    }
+
+    .report-stat-label {
+        font-size: 0.75rem;
+    }
+
+    .report-chart {
+        height: 280px;
+    }
+
+    .report-chart-wide {
+        height: 320px;
+    }
+
+    .report-panel-header {
+        padding: 14px;
+    }
+
+    .report-table td,
+    .report-table th {
+        padding: 10px 12px;
+    }
+}

@@ -1,0 +1,980 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Trả sách - {{ loan.MaPhieu }}
+{% endblock %}
+
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+
+        <li class="breadcrumb-item">
+            Trang chủ
+        </li>
+
+        <li class="breadcrumb-item">
+            <a href="{{ url_for('phieumuon.index') }}">
+                Mượn – trả sách
+            </a>
+        </li>
+
+        <li class="breadcrumb-item">
+            <a href="{{ url_for(
+                'phieumuon.detail',
+                ma_phieu=loan.MaPhieu
+            ) }}">
+                {{ loan.MaPhieu }}
+            </a>
+        </li>
+
+        <li class="breadcrumb-item active">
+            Trả sách
+        </li>
+
+    </ol>
+</nav>
+{% endblock %}
+
+
+{% block page_title %}
+Trả sách - {{ loan.MaPhieu }}
+{% endblock %}
+
+
+{% block page_actions %}
+
+<a href="{{ url_for(
+    'phieumuon.detail',
+    ma_phieu=loan.MaPhieu
+) }}"
+   class="btn btn-outline-secondary">
+
+    <i class="bi bi-arrow-left me-1"></i>
+    Quay lại chi tiết phiếu
+
+</a>
+
+{% endblock %}
+
+
+{% block extra_css %}
+{{ super() }}
+
+<link rel="stylesheet"
+      href="{{ url_for(
+          'static',
+          filename='css/phieumuon.css'
+      ) }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="loan-page loan-return-page">
+
+    <form method="POST"
+          id="returnForm"
+          action="{{ url_for(
+              'phieumuon.return_books',
+              ma_phieu=loan.MaPhieu
+          ) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="row g-4">
+
+            <!-- CỘT TRÁI -->
+            <div class="col-12 col-xl-8">
+
+                <!-- THÔNG TIN PHIẾU -->
+                <div class="card loan-panel mb-4">
+
+                    <div class="card-header loan-panel-header">
+
+                        <h5 class="mb-0">
+                            <i class="bi bi-journal-text me-2"></i>
+                            1. Thông tin phiếu mượn
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-12 col-md-6">
+
+                                <small class="text-muted">
+                                    Mã phiếu
+                                </small>
+
+                                <div class="fw-semibold">
+                                    {{ loan.MaPhieu }}
+                                </div>
+
+                            </div>
+
+                            <div class="col-12 col-md-6">
+
+                                <small class="text-muted">
+                                    Trạng thái
+                                </small>
+
+                                <div>
+
+                                    <span class="loan-status
+                                        loan-status-{{
+                                            status_classes.get(
+                                                loan.TrangThaiPhieu,
+                                                'secondary'
+                                            )
+                                        }}">
+
+                                        <span class="loan-status-dot">
+                                        </span>
+
+                                        {{ status_labels.get(
+                                            loan.TrangThaiPhieu,
+                                            'Không xác định'
+                                        ) }}
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-12 col-md-6">
+
+                                <small class="text-muted">
+                                    Độc giả
+                                </small>
+
+                                <div class="fw-semibold">
+                                    {{ loan.TenDocGia }}
+                                </div>
+
+                                <small class="text-muted">
+                                    {{ loan.MaDocGia }}
+                                </small>
+
+                            </div>
+
+                            <div class="col-12 col-md-6">
+
+                                <small class="text-muted">
+                                    Nhân viên lập phiếu
+                                </small>
+
+                                <div class="fw-semibold">
+                                    {{ loan.TenNhanVien }}
+                                </div>
+
+                                <small class="text-muted">
+                                    {{ loan.MaNhanVien }}
+                                </small>
+
+                            </div>
+
+                            <div class="col-6">
+
+                                <small class="text-muted">
+                                    Ngày mượn
+                                </small>
+
+                                <div class="fw-semibold">
+                                    {{ loan.NgayMuon.strftime(
+                                        '%d/%m/%Y'
+                                    ) }}
+                                </div>
+
+                            </div>
+
+                            <div class="col-6">
+
+                                <small class="text-muted">
+                                    Hạn trả
+                                </small>
+
+                                <div class="fw-semibold {{
+                                    'text-danger'
+                                    if loan.SoCuonQuaHan > 0
+                                    else ''
+                                }}">
+
+                                    {{ loan.HanTra.strftime(
+                                        '%d/%m/%Y'
+                                    ) }}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <div class="row g-3 text-center">
+
+                            <div class="col-4">
+
+                                <div class="text-muted small">
+                                    Tổng số cuốn
+                                </div>
+
+                                <div class="fs-4 fw-bold text-primary">
+                                    {{ loan.TongSoCuon }}
+                                </div>
+
+                            </div>
+
+                            <div class="col-4">
+
+                                <div class="text-muted small">
+                                    Đã trả
+                                </div>
+
+                                <div class="fs-4 fw-bold text-success">
+                                    {{ loan.SoCuonDaTra }}
+                                </div>
+
+                            </div>
+
+                            <div class="col-4">
+
+                                <div class="text-muted small">
+                                    Chưa trả
+                                </div>
+
+                                <div class="fs-4 fw-bold text-warning">
+                                    {{ loan.SoCuonChuaTra }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NGÀY TRẢ -->
+                <div class="card loan-panel mb-4">
+
+                    <div class="card-header loan-panel-header">
+
+                        <h5 class="mb-0">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            2. Thông tin trả sách
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <label for="returnDate"
+                               class="form-label">
+
+                            Ngày trả sách
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <input type="date"
+                               class="form-control"
+                               name="ngay_tra"
+                               id="returnDate"
+                               value="{{ values.ngay_tra }}"
+                               min="{{ loan.NgayMuon.isoformat() }}"
+                               max="{{ today.isoformat() }}"
+                               data-due-date="{{ loan.HanTra.isoformat() }}"
+                               required>
+
+                        <small class="text-muted d-block mt-2">
+                            Ngày trả phải nằm trong khoảng
+                            từ ngày mượn đến ngày hiện tại.
+                        </small>
+
+                        <div id="returnDateWarning"
+                             class="alert mt-3 mb-0 d-none"
+                             role="status">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DANH SÁCH SÁCH CẦN TRẢ -->
+                <div class="card loan-panel">
+
+                    <div class="card-header loan-panel-header">
+
+                        <h5 class="mb-1">
+
+                            <i class="bi bi-book me-2"></i>
+                            3. Lựa chọn sách cần trả
+
+                        </h5>
+
+                        <small class="text-muted">
+
+                            Có {{ returnable_books|length }}
+                            cuốn sách chưa trả.
+
+                        </small>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center
+                                    justify-content-between
+                                    flex-wrap gap-2 mb-3">
+
+                            <div class="form-check">
+
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       id="selectAllBooks">
+
+                                <label class="form-check-label"
+                                       for="selectAllBooks">
+
+                                    Chọn tất cả
+
+                                </label>
+
+                            </div>
+
+                            <button type="button"
+                                    id="setAllGood"
+                                    class="btn btn-sm btn-outline-success">
+
+                                <i class="bi bi-check-circle me-1"></i>
+                                Sách đã chọn đều tốt
+
+                            </button>
+
+                        </div>
+
+                        {% for item in returnable_books %}
+
+                        <div class="return-book-item"
+                             data-book-row>
+
+                            <div class="row g-3 align-items-center">
+
+                                <div class="col-auto">
+
+                                    <input type="checkbox"
+                                           class="form-check-input
+                                                  return-book-checkbox"
+                                           name="ma_chi_tiet"
+                                           value="{{ item.MaChiTiet }}"
+                                           id="book_{{ loop.index }}"
+                                           {% if item.MaChiTiet
+                                               in values.selected_codes %}
+                                               checked
+                                           {% endif %}>
+
+                                </div>
+
+                                <div class="col">
+
+                                    <label for="book_{{ loop.index }}"
+                                           class="fw-semibold
+                                                  return-book-title">
+
+                                        {{ item.TenSach }}
+
+                                    </label>
+
+                                    <div class="small text-muted">
+
+                                        {{ item.MaCuonSach }}
+                                        · {{ item.MaChiTiet }}
+
+                                    </div>
+
+                                    {% if item.SoNgayQuaHan > 0 %}
+
+                                    <small class="text-danger">
+
+                                        <i class="bi bi-clock-history"></i>
+
+                                        Hiện quá hạn
+                                        {{ item.SoNgayQuaHan }} ngày
+
+                                    </small>
+
+                                    {% else %}
+
+                                    <small class="text-primary">
+
+                                        Đang mượn
+
+                                    </small>
+
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="col-12 col-md-4">
+
+                                    <label class="form-label small"
+                                           for="condition_{{ loop.index }}">
+
+                                        Tình trạng lúc trả
+
+                                    </label>
+
+                                    <select
+                                        name="tinh_trang_{{ item.MaChiTiet }}"
+                                        id="condition_{{ loop.index }}"
+                                        class="form-select
+                                               return-book-condition"
+                                        disabled>
+
+                                        <option value="Tot"
+                                            {% if values.conditions.get(
+                                                item.MaChiTiet,
+                                                'Tot'
+                                            ) == 'Tot' %}
+                                                selected
+                                            {% endif %}>
+
+                                            Tốt
+
+                                        </option>
+
+                                        <option value="HuHong"
+                                            {% if values.conditions.get(
+                                                item.MaChiTiet
+                                            ) == 'HuHong' %}
+                                                selected
+                                            {% endif %}>
+
+                                            Hư hỏng
+
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CỘT PHẢI -->
+            <div class="col-12 col-xl-4">
+
+                <div class="loan-create-summary">
+
+                    <div class="card loan-panel">
+
+                        <div class="card-header loan-panel-header">
+
+                            <h5 class="mb-0">
+                                <i class="bi bi-clipboard-check me-2"></i>
+                                4. Xác nhận trả sách
+                            </h5>
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="loan-selected-counter mb-3">
+
+                                <small>Số cuốn được chọn trả</small>
+
+                                <div id="selectedReturnCount"
+                                     class="fs-2 fw-bold">
+                                    0
+                                </div>
+
+                            </div>
+
+                            <div class="return-summary-line">
+
+                                <span>
+                                    <i class="bi bi-check-circle
+                                              text-success me-1"></i>
+                                    Sách tình trạng tốt
+                                </span>
+
+                                <strong id="goodBookCount"
+                                        class="text-success">
+                                    0
+                                </strong>
+
+                            </div>
+
+                            <div class="return-summary-line">
+
+                                <span>
+                                    <i class="bi bi-exclamation-circle
+                                              text-danger me-1"></i>
+                                    Sách hư hỏng
+                                </span>
+
+                                <strong id="damagedBookCount"
+                                        class="text-danger">
+                                    0
+                                </strong>
+
+                            </div>
+
+                            <div class="return-summary-line">
+
+                                <span>
+                                    Sách còn lại sau khi trả
+                                </span>
+
+                                <strong id="remainingBookCount">
+                                    {{ loan.SoCuonChuaTra }}
+                                </strong>
+
+                            </div>
+
+                            <div class="return-summary-line">
+
+                                <span>Số ngày trả trễ</span>
+
+                                <strong id="lateDayCount"
+                                        class="text-danger">
+                                    0
+                                </strong>
+
+                            </div>
+
+                            <div id="damagedBookWarning"
+                                 class="alert alert-warning mt-3 d-none">
+
+                                Sách hư hỏng sẽ được cập nhật
+                                tình trạng vật lý và không thể
+                                tiếp tục cho mượn.
+
+                            </div>
+
+                            <div id="returnFormError"
+                                 class="alert alert-danger mt-3 d-none"
+                                 role="alert">
+                            </div>
+
+                            <hr>
+
+                            <div class="d-grid gap-2">
+
+                                <button type="submit"
+                                        id="submitReturn"
+                                        class="btn btn-primary"
+                                        disabled>
+
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Xác nhận trả sách
+
+                                </button>
+
+                                <a href="{{ url_for(
+                                    'phieumuon.detail',
+                                    ma_phieu=loan.MaPhieu
+                                ) }}"
+                                   class="btn btn-outline-secondary">
+
+                                    Hủy bỏ
+
+                                </a>
+
+                            </div>
+
+                            <small class="text-muted d-block mt-3">
+
+                                Vui lòng kiểm tra tình trạng
+                                từng cuốn sách trước khi xác nhận.
+                                Thông tin đã trả không thể chỉnh sửa.
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form =
+        document.getElementById("returnForm");
+
+    const returnDate =
+        document.getElementById("returnDate");
+
+    const selectAll =
+        document.getElementById("selectAllBooks");
+
+    const submitButton =
+        document.getElementById("submitReturn");
+
+    const formError =
+        document.getElementById("returnFormError");
+
+    const rows = Array.from(
+        document.querySelectorAll("[data-book-row]")
+    );
+
+    let submitting = false;
+
+
+    // ==============================================
+    // KIỂM TRA NGÀY TRẢ
+    // ==============================================
+
+    function isValidReturnDate() {
+
+        return Boolean(
+            returnDate.value &&
+            returnDate.value >= returnDate.min &&
+            returnDate.value <= returnDate.max &&
+            returnDate.checkValidity()
+        );
+    }
+
+
+    // ==============================================
+    // TÍNH SỐ NGÀY TRẢ TRỄ
+    // ==============================================
+
+    function updateReturnDate() {
+
+        const warning = document.getElementById(
+            "returnDateWarning"
+        );
+
+        const lateDayCount = document.getElementById(
+            "lateDayCount"
+        );
+
+        warning.className = "alert mt-3 mb-0";
+
+        if (!isValidReturnDate()) {
+
+            warning.classList.add("alert-danger");
+
+            warning.textContent =
+                "Ngày trả không hợp lệ.";
+
+            lateDayCount.textContent = "—";
+
+            return;
+        }
+
+        const actual = new Date(
+            returnDate.value + "T00:00:00Z"
+        );
+
+        const due = new Date(
+            returnDate.dataset.dueDate + "T00:00:00Z"
+        );
+
+        const lateDays = Math.max(
+            0,
+            Math.round((actual - due) / 86400000)
+        );
+
+        lateDayCount.textContent = lateDays;
+
+        if (lateDays > 0) {
+
+            warning.classList.add("alert-warning");
+
+            warning.textContent =
+                `Trả sách trễ hạn ${lateDays} ngày. ` +
+                "Hệ thống vẫn cho phép ghi nhận trả sách.";
+
+        } else {
+
+            warning.classList.add("alert-success");
+
+            warning.textContent =
+                "Trả sách đúng hạn.";
+        }
+    }
+
+
+    // ==============================================
+    // CẬP NHẬT DANH SÁCH VÀ THỐNG KÊ
+    // ==============================================
+
+    function updateSummary() {
+
+        let selectedCount = 0;
+        let goodCount = 0;
+        let damagedCount = 0;
+
+        rows.forEach(row => {
+
+            const checkbox = row.querySelector(
+                ".return-book-checkbox"
+            );
+
+            const condition = row.querySelector(
+                ".return-book-condition"
+            );
+
+            const checked = checkbox.checked;
+
+            condition.disabled = !checked;
+            condition.required = checked;
+
+            row.classList.toggle(
+                "return-book-selected",
+                checked
+            );
+
+            if (!checked) return;
+
+            selectedCount++;
+
+            if (condition.value === "HuHong") {
+
+                damagedCount++;
+
+            } else {
+
+                goodCount++;
+            }
+        });
+
+        document.getElementById(
+            "selectedReturnCount"
+        ).textContent = selectedCount;
+
+        document.getElementById(
+            "goodBookCount"
+        ).textContent = goodCount;
+
+        document.getElementById(
+            "damagedBookCount"
+        ).textContent = damagedCount;
+
+        document.getElementById(
+            "remainingBookCount"
+        ).textContent = rows.length - selectedCount;
+
+        document.getElementById(
+            "damagedBookWarning"
+        ).classList.toggle(
+            "d-none",
+            damagedCount === 0
+        );
+
+        selectAll.checked =
+            rows.length > 0 &&
+            selectedCount === rows.length;
+
+        selectAll.indeterminate =
+            selectedCount > 0 &&
+            selectedCount < rows.length;
+
+        submitButton.disabled =
+            submitting ||
+            selectedCount === 0 ||
+            !isValidReturnDate();
+    }
+
+
+    // ==============================================
+    // CHỌN TẤT CẢ
+    // ==============================================
+
+    selectAll.addEventListener("change", function () {
+
+        rows.forEach(row => {
+
+            row.querySelector(
+                ".return-book-checkbox"
+            ).checked = selectAll.checked;
+
+        });
+
+        updateSummary();
+    });
+
+
+    // ==============================================
+    // TẤT CẢ SÁCH ĐÃ CHỌN CÓ TÌNH TRẠNG TỐT
+    // ==============================================
+
+    document.getElementById(
+        "setAllGood"
+    ).addEventListener("click", function () {
+
+        rows.forEach(row => {
+
+            const checkbox = row.querySelector(
+                ".return-book-checkbox"
+            );
+
+            if (checkbox.checked) {
+
+                row.querySelector(
+                    ".return-book-condition"
+                ).value = "Tot";
+            }
+
+        });
+
+        updateSummary();
+    });
+
+
+    // ==============================================
+    // SỰ KIỆN THAY ĐỔI
+    // ==============================================
+
+    rows.forEach(row => {
+
+        row.querySelector(
+            ".return-book-checkbox"
+        ).addEventListener(
+            "change",
+            updateSummary
+        );
+
+        row.querySelector(
+            ".return-book-condition"
+        ).addEventListener(
+            "change",
+            updateSummary
+        );
+
+    });
+
+    returnDate.addEventListener("input", function () {
+
+        updateReturnDate();
+        updateSummary();
+
+    });
+
+
+    // ==============================================
+    // XÁC NHẬN GỬI FORM
+    // ==============================================
+
+    form.addEventListener("submit", function (event) {
+
+        if (submitting) {
+
+            event.preventDefault();
+            return;
+        }
+
+        formError.classList.add("d-none");
+
+        const selectedCount = rows.filter(row =>
+
+            row.querySelector(
+                ".return-book-checkbox"
+            ).checked
+
+        ).length;
+
+        let message = "";
+
+        if (selectedCount === 0) {
+
+            message =
+                "Vui lòng chọn ít nhất một cuốn sách.";
+
+        } else if (!isValidReturnDate()) {
+
+            message =
+                "Ngày trả sách không hợp lệ.";
+        }
+
+        if (message) {
+
+            event.preventDefault();
+
+            formError.textContent = message;
+            formError.classList.remove("d-none");
+
+            return;
+        }
+
+        const confirmed = window.confirm(
+            `Xác nhận trả ${selectedCount} cuốn sách?\n` +
+            "Thông tin đã trả không thể chỉnh sửa."
+        );
+
+        if (!confirmed) {
+
+            event.preventDefault();
+            return;
+        }
+
+        submitting = true;
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+            "Đang xử lý trả sách...";
+
+    });
+
+
+    // Khôi phục nút nếu quay lại bằng trình duyệt.
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+
+            submitting = false;
+
+            submitButton.textContent =
+                "Xác nhận trả sách";
+
+            updateSummary();
+        }
+
+    });
+
+
+    // ==============================================
+    // KHỞI TẠO
+    // ==============================================
+
+    updateReturnDate();
+    updateSummary();
+
+});
+</script>
+
+{% endblock %}

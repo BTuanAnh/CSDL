@@ -8,6 +8,7 @@ from flask import (
     request,
     abort,
     current_app,
+    g,
     redirect,
     url_for,
     flash
@@ -774,6 +775,235 @@ def detail(ma_nhan_vien):
 
         close_db(cursor, connection)
 
+
+class AccountStatusError(Exception):
+    """Lỗi nghiệp vụ khi thay đổi trạng thái tài khoản."""
+
+
+def update_account_status_transaction(
+    ma_nhan_vien,
+    trang_thai_moi,
+    current_account_id
+):
+
+    ma_nhan_vien = str(
+        ma_nhan_vien or ""
+    ).strip().upper()
+
+    if not ma_nhan_vien or len(ma_nhan_vien) > 10:
+        raise AccountStatusError(
+            "Mã nhân viên không hợp lệ."
+        )
+
+    if trang_thai_moi not in ("HoatDong", "BiKhoa"):
+        raise AccountStatusError(
+            "Trạng thái tài khoản không hợp lệ."
+        )
+
+    if not current_account_id:
+        raise AccountStatusError(
+            "Không xác định được tài khoản đang sử dụng."
+        )
+
+    connection = None
+    cursor = None
+
+    try:
+
+        connection = get_db_connection()
+        connection.start_transaction()
+
+        cursor = connection.cursor(
+            dictionary=True
+        )
+
+        cursor.execute("""
+            SELECT MaNhanVien, HoTen
+            FROM NHANVIEN
+            WHERE MaNhanVien = %s
+            FOR UPDATE
+        """, (ma_nhan_vien,))
+
+        employee = cursor.fetchone()
+
+        if employee is None:
+            raise AccountStatusError(
+                "Nhân viên không tồn tại."
+            )
+
+        cursor.execute("""
+            SELECT
+                MaTaiKhoan,
+                MaNhanVien,
+                TenDangNhap,
+                VaiTro,
+                TrangThai
+            FROM TAIKHOAN
+            WHERE MaNhanVien = %s
+            FOR UPDATE
+        """, (ma_nhan_vien,))
+
+        account = cursor.fetchone()
+
+        if account is None:
+            raise AccountStatusError(
+                "Nhân viên chưa có tài khoản."
+            )
+
+        if account["MaTaiKhoan"] == current_account_id:
+            raise AccountStatusError(
+                "Không thể thay đổi trạng thái "
+                "tài khoản đang sử dụng."
+            )
+
+        if account["VaiTro"] != "STAFF":
+            raise AccountStatusError(
+                "Không được khóa hoặc mở khóa "
+                "tài khoản ADMIN."
+            )
+
+        trang_thai_cu = account["TrangThai"]
+
+        if trang_thai_cu == trang_thai_moi:
+            connection.commit()
+
+            return {
+                "changed": False,
+                "MaNhanVien": employee["MaNhanVien"],
+                "HoTen": employee["HoTen"],
+                "MaTaiKhoan": account["MaTaiKhoan"],
+                "TenDangNhap": account["TenDangNhap"],
+                "TrangThaiCu": trang_thai_cu,
+                "TrangThaiMoi": trang_thai_moi
+            }
+
+        cursor.execute("""
+            UPDATE TAIKHOAN
+            SET TrangThai = %s
+            WHERE MaTaiKhoan = %s
+              AND VaiTro = 'STAFF'
+              AND TrangThai = %s
+        """, (
+            trang_thai_moi,
+            account["MaTaiKhoan"],
+            trang_thai_cu
+        ))
+
+        if cursor.rowcount != 1:
+            raise AccountStatusError(
+                "Không thể cập nhật trạng thái tài khoản."
+            )
+
+        connection.commit()
+
+        return {
+            "changed": True,
+            "MaNhanVien": employee["MaNhanVien"],
+            "HoTen": employee["HoTen"],
+            "MaTaiKhoan": account["MaTaiKhoan"],
+            "TenDangNhap": account["TenDangNhap"],
+            "TrangThaiCu": trang_thai_cu,
+            "TrangThaiMoi": trang_thai_moi
+        }
+
+    except Exception:
+        if connection is not None:
+            connection.rollback()
+
+        raise
+
+    finally:
+        close_db(cursor, connection)
+
+
+def handle_account_status_change(
+    ma_nhan_vien,
+    trang_thai_moi
+):
+
+    current_user = g.get("current_user")
+
+    if (
+        not current_user
+        or current_user.get("VaiTro") != "ADMIN"
+    ):
+        abort(403)
+
+    try:
+
+        result = update_account_status_transaction(
+            ma_nhan_vien=ma_nhan_vien,
+            trang_thai_moi=trang_thai_moi,
+            current_account_id=current_user.get(
+                "MaTaiKhoan"
+            )
+        )
+
+        if result["changed"]:
+            action = (
+                "Khóa"
+                if trang_thai_moi == "BiKhoa"
+                else "Mở khóa"
+            )
+
+            flash(
+                f'{action} tài khoản '
+                f'{result["TenDangNhap"]} thành công.',
+                "success"
+            )
+
+        else:
+            message = (
+                "Tài khoản đã bị khóa trước đó."
+                if trang_thai_moi == "BiKhoa"
+                else "Tài khoản đang hoạt động."
+            )
+
+            flash(message, "info")
+
+    except AccountStatusError as error:
+        flash(str(error), "warning")
+
+    except mysql.connector.Error:
+        current_app.logger.exception(
+            "Lỗi MySQL khi thay đổi trạng thái "
+            "tài khoản nhân viên."
+        )
+
+        flash(
+            "Không thể cập nhật trạng thái tài khoản. "
+            "Vui lòng thử lại.",
+            "danger"
+        )
+
+    return redirect(
+        url_for(
+            "nhanvien.detail",
+            ma_nhan_vien=ma_nhan_vien
+        )
+    )
+
+
+@nhanvien_bp.route(
+    "/<ma_nhan_vien>/khoa-tai-khoan",
+    methods=["POST"]
+)
+def lock_account(ma_nhan_vien):
+    return handle_account_status_change(
+        ma_nhan_vien,
+        "BiKhoa"
+    )
+
+
+@nhanvien_bp.route(
+    "/<ma_nhan_vien>/mo-khoa-tai-khoan",
+    methods=["POST"]
+)
+def unlock_account(ma_nhan_vien):
+    return handle_account_status_change(
+        ma_nhan_vien,
+        "HoatDong"
+    )
 
 
 
